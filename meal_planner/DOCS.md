@@ -136,3 +136,5 @@ Po instalaci nebo aktualizaci projděte:
 11. **Fotka receptu** jde nahrát z mobilu (fotoaparát i galerie) a zobrazí se v kuchařce.
 12. **Bez AI:** se smazaným API klíčem se plánuje jen z kuchařky a tlačítka AI nejsou vidět.
 13. **Záloha:** částečná záloha doplňku obsahuje `/data/mealplanner.db` a složku `photos`.
+14. **Bezpečnostní hlavičky:** v konzoli prohlížeče (F12) nejsou chyby „Content Security Policy“
+    a panel se v Home Assistantu zobrazí (ne prázdný rámec).

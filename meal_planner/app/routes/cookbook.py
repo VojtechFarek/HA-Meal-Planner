@@ -216,6 +216,12 @@ def recipe_photo(request: Request, recipe_id: int):
 async def upload_photo(request: Request, recipe_id: int):
     with request.app.state.db.connection() as conn:
         _get_or_404(conn, recipe_id)
+    # Refuse oversized bodies before parsing (and spooling) them.
+    length = request.headers.get("content-length", "")
+    if not length.isdigit():
+        return Response(status_code=411, headers=toast("Fotku se nepodařilo nahrát.", "error"))
+    if int(length) > MAX_BYTES + 64 * 1024:
+        return Response(status_code=413, headers=toast("Fotka je moc velká (max. 8 MB).", "error"))
     form = await request.form(max_files=1, max_fields=5)
     upload = form.get("photo")
     if upload is None or not hasattr(upload, "read"):

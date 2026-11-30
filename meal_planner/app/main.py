@@ -20,7 +20,7 @@ from .clock import Clock
 from .ha import create_ha_client
 from .ha.client import HAClient
 from .ha.sync import HASync
-from .middleware import IngressMiddleware, SyncTriggerMiddleware
+from .middleware import IngressMiddleware, SecurityHeadersMiddleware, SyncTriggerMiddleware
 from .photos import PhotoStore
 from .routes import cookbook, planner, settings, shopping
 from .web import STATIC_DIR
@@ -116,7 +116,8 @@ def create_app(config: Config | None = None, ha_client: Optional[HAClient] = Non
         app.include_router(module.router)
 
     app.add_middleware(SyncTriggerMiddleware)
-    app.add_middleware(IngressMiddleware, config=config)  # outermost
+    app.add_middleware(IngressMiddleware, config=config)
+    app.add_middleware(SecurityHeadersMiddleware)  # outermost: also on 403/400 responses
     return app
 
 

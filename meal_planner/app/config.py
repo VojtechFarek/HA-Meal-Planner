@@ -36,7 +36,8 @@ INGRESS_PROXY_IP = "172.30.32.2"
 
 # A valid ingress prefix, e.g. /api/hassio_ingress/AbC-123_xyz. Anything else
 # is refused, so the prefix is always safe to put into URLs.
-INGRESS_PATH_RE = re.compile(r"^(/[A-Za-z0-9._~-]+)+$")
+# "." and ".." segments are refused.
+INGRESS_PATH_RE = re.compile(r"^(/(?!\.{1,2}(?:/|$))[A-Za-z0-9._~-]+)+$")
 
 
 @dataclass(frozen=True)
