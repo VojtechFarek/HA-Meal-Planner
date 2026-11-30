@@ -1,0 +1,16 @@
+{% set i = i if i is defined else {"name": "", "quantity": "", "unit": "g", "category": "zelenina_ovoce"} %}
+<div class="editor-row grid grid-cols-[1fr_5rem_4.5rem] gap-2 sm:grid-cols-[1fr_6rem_5rem_11rem_auto]">
+  <input name="ing_name" value="{{ i.name }}" maxlength="80" class="input col-span-3 sm:col-span-1" placeholder="Surovina, např. Kuřecí prsa" aria-label="Surovina">
+  <input name="ing_quantity" value="{{ i.quantity }}" inputmode="decimal" class="input" placeholder="Množství" aria-label="Množství">
+  <select name="ing_unit" class="input" aria-label="Jednotka">
+    {% for u in UNITS %}<option value="{{ u }}" {{ 'selected' if i.unit == u }}>{{ u }}</option>{% endfor %}
+  </select>
+  <select name="ing_category" class="input" aria-label="Kategorie">
+    {% for c in INGREDIENT_CATEGORIES %}<option value="{{ c }}" {{ 'selected' if i.category == c }}>{{ CATEGORY_LABELS[c] }}</option>{% endfor %}
+  </select>
+  <div class="col-span-3 flex justify-end gap-1 sm:col-span-1">
+    <button type="button" class="btn-ghost" data-row-action="up" aria-label="Posunout nahoru">↑</button>
+    <button type="button" class="btn-ghost" data-row-action="down" aria-label="Posunout dolů">↓</button>
+    <button type="button" class="btn-ghost text-red-700" data-row-action="remove" aria-label="Odebrat">✕</button>
+  </div>
+</div>

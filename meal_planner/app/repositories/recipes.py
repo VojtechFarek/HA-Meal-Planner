@@ -133,6 +133,15 @@ def get(conn: sqlite3.Connection, recipe_id: int) -> Optional[Recipe]:
     return found[0] if found else None
 
 
+def get_many(conn: sqlite3.Connection, recipe_ids: Iterable[int]) -> dict[int, Recipe]:
+    ids = sorted({i for i in recipe_ids if i is not None})
+    if not ids:
+        return {}
+    marks = ", ".join("?" for _ in ids)
+    rows = conn.execute(f"SELECT {_COLUMNS} FROM recipes WHERE id IN ({marks})", ids).fetchall()
+    return {r.id: r for r in _hydrate(conn, rows)}
+
+
 def list_recipes(
     conn: sqlite3.Connection,
     *,

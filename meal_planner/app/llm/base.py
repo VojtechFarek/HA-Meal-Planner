@@ -8,7 +8,7 @@ from abc import ABC, abstractmethod
 
 from pydantic import ValidationError
 
-from ..normalize import normalize_name
+from ..normalize import fold, normalize_name
 from ..schemas import FRESH_MEAT_CATEGORY, RecipeDraft, RecipeRequest
 from . import prompts
 
@@ -38,6 +38,12 @@ def _format_validation_error(exc: ValidationError) -> str:
     return "\n".join(parts)
 
 
+def disliked_in(recipe, disliked: list[str]) -> list[str]:
+    """Disliked ingredients found in the recipe's title or ingredient names."""
+    texts = [fold(recipe.title)] + [fold(i.name) for i in recipe.ingredients]
+    return [d for d in disliked if fold(d) and any(fold(d) in t for t in texts)]
+
+
 def check_draft(draft: RecipeDraft, req: RecipeRequest) -> RecipeDraft:
     """Request-specific rules on top of the schema. Raises DraftRejected."""
     problems = []
@@ -55,6 +61,9 @@ def check_draft(draft: RecipeDraft, req: RecipeRequest) -> RecipeDraft:
         problems.append(
             f"- prep_time_mins + cook_time_mins: {draft.total_time_mins} exceeds {req.max_total_time_mins}"
         )
+    disliked = disliked_in(draft, req.disliked_ingredients)
+    if disliked:
+        problems.append(f"- ingredients: do not use {', '.join(disliked)}")
     if problems:
         raise DraftRejected("\n".join(problems))
     return draft

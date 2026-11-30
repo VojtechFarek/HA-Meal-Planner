@@ -120,7 +120,10 @@ def test_seed_counts_per_meal_type():
 def test_seed_mains_rules():
     mains = [r for r in SEEDS if r.meal_type == "main"]
     assert all(r.protein_per_serving_g >= 40 for r in mains)
-    assert sum(r.batch_friendly for r in mains) >= 3
+    assert sum(r.batch_friendly for r in mains) >= 5
+    assert all(r.servings == 4 for r in mains if r.batch_friendly)
+    quick_limit = HouseholdSettings().quick_meal_max_mins
+    assert sum(r.total_time_mins <= quick_limit for r in mains) >= 2
     assert sum(r.is_fresh_meat_fish for r in mains) >= 3
     assert sum(not r.is_fresh_meat_fish for r in mains) >= 3
     assert len({r.main_protein for r in mains}) >= 6

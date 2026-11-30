@@ -12,8 +12,21 @@ from app.main import create_app
 
 from .conftest import INGRESS_PREFIX
 
-PAGES = ["/", "/cookbook", "/shopping", "/settings"]
+PAGES = [
+    "/",
+    "/?week=2026-06-01",
+    "/cookbook",
+    "/cookbook/list",
+    "/cookbook/new",
+    "/cookbook/1",
+    "/cookbook/1/edit",
+    "/planner/slot/2026-06-01/lunch/swap",
+    "/planner/slot/2026-06-02/dinner/leftover",
+    "/shopping",
+    "/settings",
+]
 URL_ATTRS = {"href", "src", "action", "hx-get", "hx-post", "hx-put", "hx-patch", "hx-delete"}
+GET_ATTRS = {"href", "src", "hx-get"}
 
 
 class _UrlCollector(HTMLParser):
@@ -38,7 +51,8 @@ def test_every_url_uses_ingress_prefix(ingress_client: TestClient, page: str):
     resp = ingress_client.get(page)
     assert resp.status_code == 200
     urls = collect_urls(resp.text)
-    assert urls, "page should contain links"
+    if not page.startswith("/planner/slot/"):  # modals may legitimately have no links
+        assert urls, "page should contain links"
     for tag, attr, url in urls:
         assert url.startswith(INGRESS_PREFIX + "/"), f"<{tag} {attr}={url!r}> lacks ingress prefix"
 
@@ -46,8 +60,10 @@ def test_every_url_uses_ingress_prefix(ingress_client: TestClient, page: str):
 @pytest.mark.parametrize("page", PAGES)
 def test_every_link_resolves(ingress_client: TestClient, page: str):
     """The ingress proxy strips the prefix, so each URL minus the prefix must work."""
-    for _tag, _attr, url in collect_urls(ingress_client.get(page).text):
-        path = url[len(INGRESS_PREFIX):].split("?", 1)[0]
+    for _tag, attr, url in collect_urls(ingress_client.get(page).text):
+        if attr not in GET_ATTRS:
+            continue
+        path = url[len(INGRESS_PREFIX):]
         assert ingress_client.get(path).status_code == 200, url
 
 
@@ -75,8 +91,9 @@ def test_dev_fake_ingress_prefix(tmp_path):
         urls = collect_urls(resp.text)
         assert urls
         assert all(u.startswith("/fake-ingress/") for _t, _a, u in urls)
-        for _t, _a, url in urls:
-            assert c.get(url).status_code == 200, url
+        for _t, attr, url in urls:
+            if attr in GET_ATTRS:
+                assert c.get(url).status_code == 200, url
         # Unprefixed paths keep working too.
         assert c.get("/cookbook").status_code == 200
 

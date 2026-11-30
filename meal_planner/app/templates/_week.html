@@ -1,0 +1,107 @@
+{% from "_slot.html" import slot_cell %}
+{% set ws = view.week_start.isoformat() %}
+<div id="week" data-today="{{ view.today.isoformat() }}">
+  <div class="mb-4 flex flex-wrap items-center gap-3">
+    <div class="flex items-center gap-1">
+      <a href="{{ base }}/?week={{ view.prev_week.isoformat() }}" class="btn-ghost" aria-label="Předchozí týden">‹</a>
+      <h1 class="min-w-44 text-center text-lg font-semibold">{{ view.week_start|cz_date }} – {{ view.week_end|cz_date }} {{ view.week_end.year }}</h1>
+      <a href="{{ base }}/?week={{ view.next_week.isoformat() }}" class="btn-ghost" aria-label="Další týden">›</a>
+      <a href="{{ base }}/" class="btn-ghost text-sm">Dnes</a>
+    </div>
+
+    {% set over = view.fridge_used > view.fridge_max %}
+    <span class="rounded-full px-3 py-1 text-sm {{ 'bg-red-100 text-red-800' if over else ('bg-amber-100 text-amber-800' if view.fridge_used == view.fridge_max else 'bg-stone-100 text-stone-700') }}"
+          title="Kolikrát se tento týden vaří z čerstvého masa nebo ryb (zbytky se nepočítají)">
+      Čerstvé maso/ryby: {{ view.fridge_used }} / {{ view.fridge_max }}
+    </span>
+
+    <div class="ml-auto flex gap-2">
+      <button class="btn-primary"
+              hx-post="{{ base }}/planner/generate" hx-vals='{"week": "{{ ws }}"}'
+              hx-target="#week" hx-swap="outerHTML" hx-indicator="#week-busy" hx-disabled-elt="this">
+        Naplánovat týden
+      </button>
+      <button class="btn-secondary"
+              hx-post="{{ base }}/planner/clear-week" hx-vals='{"week": "{{ ws }}"}'
+              hx-target="#week" hx-swap="outerHTML"
+              hx-confirm="Opravdu vyčistit celý týden? Zbytky navázané na tento týden se smažou také.">
+        Vyčistit týden
+      </button>
+    </div>
+  </div>
+
+  <div id="week-busy" class="htmx-indicator mb-3 text-sm text-stone-500">Plánuji…</div>
+
+  {% if ai_step %}
+  <form class="mb-4 flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900"
+        hx-post="{{ base }}/planner/generate/ai-step" hx-trigger="load"
+        hx-target="#week" hx-swap="outerHTML">
+    <input type="hidden" name="week" value="{{ ws }}">
+    <input type="hidden" name="queue" value="{{ ai_step.queue }}">
+    <input type="hidden" name="notes" value="{{ ai_step.notes }}">
+    <input type="hidden" name="done" value="{{ ai_step.done }}">
+    <input type="hidden" name="total" value="{{ ai_step.total }}">
+    <span class="spinner" aria-hidden="true"></span>
+    <span>AI navrhuje recepty: {{ ai_step.done + 1 }} / {{ ai_step.total }} ({{ ai_step.next }})…</span>
+  </form>
+  {% endif %}
+
+  {% if notes %}
+  <div class="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="status">
+    <p class="mb-1 font-medium">Tato jídla se nepodařilo naplánovat:</p>
+    <ul class="list-disc space-y-0.5 pl-5">
+      {% for note in notes %}<li>{{ note }}</li>{% endfor %}
+    </ul>
+    {% if not ai_enabled %}
+    <p class="mt-2 text-amber-800">Doplňte je ručně, propojte se zbytky, nebo přidejte recepty do kuchařky.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {# Mobile: one day at a time #}
+  <div class="mb-3 flex gap-1 overflow-x-auto md:hidden" role="tablist">
+    {% for d in view.days %}
+    <button type="button" class="day-tab" data-day-tab="{{ d.day.isoformat() }}" role="tab">
+      <span class="block text-xs">{{ d.day|day_name }}</span>
+      <span class="block font-medium">{{ d.day.day }}.</span>
+    </button>
+    {% endfor %}
+  </div>
+
+  <div class="md:grid md:grid-cols-7 md:gap-2">
+    {% for d in view.days %}
+    {% set is_today = d.day == view.today %}
+    <section class="day-col" data-day="{{ d.day.isoformat() }}" aria-label="{{ d.day|day_name(true) }} {{ d.day|cz_date }}">
+      <h2 class="mb-1 flex items-baseline justify-between px-1 text-sm {{ 'text-emerald-700 font-semibold' if is_today else 'text-stone-600 font-medium' }}">
+        <span>{{ d.day|day_name(true) }}</span><span>{{ d.day|cz_date }}</span>
+      </h2>
+      {% if view.cooking_days_set %}
+      <p class="mb-2 px-1 text-xs {{ 'text-emerald-700' if d.is_cooking_day else 'text-stone-400' }}">
+        {{ "🍳 Vaří se" if d.is_cooking_day else "Zbytky / rychlovka" }}
+      </p>
+      {% endif %}
+
+      <div class="mb-2 space-y-1 px-1" title="Plánované bílkoviny vs. denní cíl (odhad)">
+        {% for p in d.protein %}
+        {% set color = {'ok': 'bg-emerald-500', 'warn': 'bg-amber-400', 'low': 'bg-red-400'}[p.status] %}
+        <div class="text-xs">
+          <div class="flex justify-between text-stone-600">
+            <span class="truncate">{{ p.person.name }}</span>
+            <span>{{ p.planned_g|num(0) }} / {{ p.target_g }} g</span>
+          </div>
+          <div class="h-1.5 rounded-full bg-stone-200">
+            <div class="h-1.5 rounded-full {{ color }}" style="width: {{ [p.percent, 100]|min }}%"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="space-y-2">
+        {% for v in d.slots %}{{ slot_cell(v, base, ai_enabled) }}{% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+  </div>
+  <p class="mt-4 text-xs text-stone-400">Bílkoviny a kalorie jsou odhad.</p>
+</div>
+{% if close_modal %}<div id="modal" hx-swap-oob="true"></div>{% endif %}

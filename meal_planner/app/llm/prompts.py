@@ -32,7 +32,8 @@ kuřecí/krůtí maso, vejce, luštěniny, tofu, ryby, celozrnné pečivo, zelen
 - Reach the requested protein per serving; keep protein and calorie estimates realistic \
 for the listed quantities.
 - Quick preparation suitable for a weekday.
-- servings = 2. Ingredient quantities are for all servings together.
+- servings = 2 unless the request asks for a batch (then 4). Ingredient quantities are for all servings together.
+- Prefer familiar everyday dishes over unusual ones; follow the household's food style when given.
 - Units: only "g", "ml" or "ks". Use "ks" only for countable items (vejce, cibule, paprika...).
 - Ingredient names are products you can buy, with a capital first letter, e.g. \
 "Losos filet", "Brokolice", "Citron" (1 ks) instead of lemon juice or zest.
@@ -63,6 +64,15 @@ def user_prompt(req: RecipeRequest) -> str:
         lines.append("Bez čerstvého masa a ryb (žádná surovina v kategorii maso_ryby).")
     if req.max_total_time_mins:
         lines.append(f"Celkový čas přípravy a vaření nejvýše {req.max_total_time_mins} minut.")
+    if req.batch_friendly:
+        lines.append(
+            "Vaří se do zásoby: servings = 4, batch_friendly = true, jídlo musí vydržet 3 dny "
+            "v lednici a dobře se ohřívat (do krabičky do práce)."
+        )
+    if req.food_style:
+        lines.append(f"Styl jídel domácnosti: {req.food_style}")
+    if req.disliked_ingredients:
+        lines.append("Tyto suroviny nepoužívej vůbec: " + ", ".join(req.disliked_ingredients))
     if req.hint:
         lines.append(f"Přání uživatele: {req.hint}")
     if req.avoid_titles:

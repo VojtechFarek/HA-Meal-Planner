@@ -1,0 +1,12 @@
+{# Modal shell, loaded into #modal. Close: [data-close-modal], Esc or backdrop click (app.js). #}
+{% macro modal(title) %}
+<div class="modal-backdrop fixed inset-0 z-40 flex items-end justify-center bg-black/40 md:items-center" data-modal>
+  <div class="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-4 shadow-xl md:rounded-2xl" role="dialog" aria-modal="true" aria-label="{{ title }}">
+    <div class="mb-3 flex items-start justify-between gap-3">
+      <h2 class="text-lg font-semibold">{{ title }}</h2>
+      <button type="button" class="btn-ghost" data-close-modal aria-label="Zavřít">✕</button>
+    </div>
+    {{ caller() }}
+  </div>
+</div>
+{% endmacro %}

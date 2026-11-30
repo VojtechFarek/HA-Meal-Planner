@@ -1,0 +1,35 @@
+<div id="recipe-list">
+  <p class="mb-2 text-sm text-stone-500">{{ recipes|length }} {{ 'recept' if recipes|length == 1 else ('recepty' if 2 <= recipes|length <= 4 else 'receptů') }}</p>
+  {% if recipes %}
+  <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    {% for r in recipes %}
+    <li>
+      <a href="{{ base }}/cookbook/{{ r.id }}" class="flex h-full overflow-hidden rounded-xl border border-stone-200 bg-white hover:border-emerald-300 hover:shadow-sm">
+        {% if photos[r.id] %}
+        <img src="{{ base }}/photos/{{ r.id }}?v={{ photos[r.id] }}" alt="" loading="lazy" class="h-auto w-28 shrink-0 object-cover">
+        {% else %}
+        <span class="flex w-28 shrink-0 items-center justify-center bg-stone-100 text-4xl" aria-hidden="true">{{ PROTEIN_ICONS[r.main_protein] }}</span>
+        {% endif %}
+        <span class="block min-w-0 flex-1 p-3">
+          <span class="flex items-start justify-between gap-2">
+            <span class="font-medium leading-snug">{{ r.title }}</span>
+            {% if r.is_favorite %}<span class="text-amber-500" title="Oblíbené">★</span>{% endif %}
+          </span>
+          <span class="mt-1 block text-sm text-stone-500">
+            {{ MEAL_TYPE_LABELS[r.meal_type] }} · {{ r.protein_per_serving_g|num }} g bílkovin · {{ r.total_time_mins }} min
+          </span>
+          <span class="mt-2 flex flex-wrap gap-1">
+            {% if r.status == "draft" %}<span class="badge bg-violet-100 text-violet-800">Koncept AI</span>{% endif %}
+            {% if r.batch_friendly %}<span class="badge bg-sky-100 text-sky-800">Do zásoby</span>{% endif %}
+            {% if r.is_fresh_meat_fish %}<span class="badge bg-rose-100 text-rose-800">Čerstvé maso</span>{% endif %}
+            {% if r.rating %}<span class="badge bg-amber-50 text-amber-800">{{ r.rating }}/5</span>{% endif %}
+          </span>
+        </span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="rounded-xl border border-dashed border-stone-300 bg-white p-8 text-center text-stone-500">Žádný recept neodpovídá filtrům.</p>
+  {% endif %}
+</div>

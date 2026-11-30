@@ -133,6 +133,9 @@ class RecipeRequest(BaseModel):
     max_total_time_mins: Optional[int] = Field(default=None, ge=5, le=600)
     hint: str = Field(default="", max_length=300)
     avoid_titles: list[str] = Field(default_factory=list)
+    batch_friendly: bool = False  # cook once, eat over several days (servings 4)
+    food_style: str = Field(default="", max_length=300)
+    disliked_ingredients: list[str] = Field(default_factory=list)
 
 
 # --- Persons & settings ---------------------------------------------------------
@@ -161,6 +164,11 @@ DEFAULT_ORDER_WARNING_DAYS: dict[str, int] = {
     "ostatni": 30,
 }
 
+DEFAULT_FOOD_STYLE = (
+    "Běžná, známá jídla, která chutnají i vybíravým: česká i mezinárodní domácí kuchyně "
+    "(tortilly, sendviče, těstoviny, kuře s rýží, guláš). Žádné exotické ani vyloženě „fitness“ recepty."
+)
+
 
 class HouseholdSettings(BaseModel):
     """Settings edited in the Preferences tab (stored per key in `settings`)."""
@@ -177,6 +185,35 @@ class HouseholdSettings(BaseModel):
     order_warning_days: dict[IngredientCategory, int] = Field(
         default_factory=lambda: dict(DEFAULT_ORDER_WARNING_DAYS)
     )
+    # Weekdays (0 = Monday) when there is time to cook. On other days the
+    # generator plans leftovers from a batch, or a quick meal. Empty = every day.
+    cooking_days: list[int] = Field(default_factory=lambda: [2, 5, 6])
+    quick_meal_max_mins: int = Field(default=20, ge=5, le=120)
+    batch_max_leftovers: int = Field(default=2, ge=1, le=5)
+    food_style: str = Field(default=DEFAULT_FOOD_STYLE, max_length=300)
+    disliked_ingredients: list[str] = Field(default_factory=list, max_length=30)
+
+    @field_validator("cooking_days")
+    @classmethod
+    def _check_days(cls, days: list[int]) -> list[int]:
+        if any(d < 0 or d > 6 for d in days):
+            raise ValueError("cooking_days must be weekdays 0-6")
+        return sorted(set(days))
+
+    @field_validator("disliked_ingredients")
+    @classmethod
+    def _clean_disliked(cls, items: list[str]) -> list[str]:
+        result: list[str] = []
+        for item in items:
+            item = " ".join(item.split()).lower()[:40]
+            if item and item not in result:
+                result.append(item)
+        return result
+
+    @field_validator("food_style")
+    @classmethod
+    def _strip_style(cls, value: str) -> str:
+        return value.strip()
 
     @model_validator(mode="after")
     def _check_maps(self) -> "HouseholdSettings":

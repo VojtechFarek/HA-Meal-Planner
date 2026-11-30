@@ -10,7 +10,7 @@ import asyncio
 import json
 from typing import Any, Optional
 
-from ..normalize import normalize_name
+from ..normalize import fold, normalize_name
 from ..schemas import RecipeRequest
 from .base import LLMClient
 
@@ -113,6 +113,12 @@ class MockLLMClient(LLMClient):
             options = [o for o in options if not o.get("fresh")] or options
         if req.main_protein:
             options = [o for o in options if o["main_protein"] == req.main_protein] or options
+        if req.disliked_ingredients:
+            def acceptable(option: dict[str, Any]) -> bool:
+                names = [fold(i["name"]) for i in option["ingredients"]] + [fold(option["title"])]
+                return not any(fold(d) in n for d in req.disliked_ingredients for n in names)
+
+            options = [o for o in options if acceptable(o)] or options
         base = {k: v for k, v in options[0].items() if k != "fresh"}
 
         taken = {normalize_name(t) for t in req.avoid_titles}
@@ -129,8 +135,8 @@ class MockLLMClient(LLMClient):
             **base,
             "title": title,
             "meal_type": req.meal_type,
-            "servings": 2,
+            "servings": 4 if req.batch_friendly else 2,
             "protein_per_serving_g": max(base["protein_per_serving_g"], round(req.protein_target_g)),
-            "batch_friendly": False,
+            "batch_friendly": req.batch_friendly,
             "advance_prep": [],
         }

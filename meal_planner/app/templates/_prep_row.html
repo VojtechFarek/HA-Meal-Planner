@@ -1,0 +1,6 @@
+{% set p = p if p is defined else {"action": "", "hours_before": ""} %}
+<div class="editor-row grid grid-cols-[1fr_6rem_auto] gap-2">
+  <input name="prep_action" value="{{ p.action }}" maxlength="120" class="input" placeholder="např. Namočit fazole" aria-label="Úkon">
+  <input name="prep_hours" value="{{ p.hours_before }}" inputmode="numeric" class="input" placeholder="hodin předem" aria-label="Hodin předem">
+  <button type="button" class="btn-ghost text-red-700" data-row-action="remove" aria-label="Odebrat">✕</button>
+</div>

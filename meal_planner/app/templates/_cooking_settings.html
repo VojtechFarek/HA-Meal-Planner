@@ -1,0 +1,43 @@
+{% set h = household %}
+<form id="cooking-settings" class="mb-6 space-y-4 rounded-xl border border-stone-200 bg-white p-4"
+      hx-post="{{ base }}/settings/cooking" hx-target="this" hx-swap="outerHTML">
+  <h2 class="font-medium">Vaření a chutě</h2>
+
+  {% if errors %}
+  <p class="rounded-lg border border-red-200 bg-red-50 p-2 text-sm text-red-800" role="alert">{{ errors|join(" ") }}</p>
+  {% endif %}
+
+  <fieldset>
+    <legend class="text-sm text-stone-600">Dny, kdy máte čas vařit</legend>
+    <div class="mt-1 flex flex-wrap gap-2">
+      {% for name in DAY_NAMES_LONG %}
+      <label class="flex items-center gap-1.5 rounded-lg border border-stone-200 px-2.5 py-1.5 text-sm">
+        <input type="checkbox" name="cooking_days" value="{{ loop.index0 }}" {{ 'checked' if loop.index0 in h.cooking_days }}> {{ name }}
+      </label>
+      {% endfor %}
+    </div>
+    <p class="mt-1 text-xs text-stone-500">Ve vařící dny plánovač vaří větší várky. V ostatní dny dá zbytky, a když nejsou, rychlé jídlo. Bez zaškrtnutí se vaří každý den.</p>
+  </fieldset>
+
+  <div class="grid gap-3 sm:grid-cols-3">
+    <label class="field">Rychlé jídlo nejvýše (min)
+      <input name="quick_meal_max_mins" type="number" min="5" max="120" value="{{ h.quick_meal_max_mins }}" class="input">
+    </label>
+    <label class="field">Kolikrát jíst zbytky z jedné várky
+      <input name="batch_max_leftovers" type="number" min="1" max="5" value="{{ h.batch_max_leftovers }}" class="input">
+    </label>
+    <label class="field">Zbytky nejpozději za (dní)
+      <input name="leftover_max_days" type="number" min="1" max="7" value="{{ h.leftover_max_days }}" class="input">
+    </label>
+  </div>
+
+  <label class="field">Jaká jídla máte rádi (řídí se tím AI)
+    <textarea name="food_style" rows="3" maxlength="300" class="input">{{ h.food_style }}</textarea>
+  </label>
+  <label class="field">Co nejíte (oddělené čárkou)
+    <input name="disliked_ingredients" value="{{ h.disliked_ingredients|join(', ') }}" class="input" placeholder="např. houby, olivy, koriandr">
+    <span class="mt-1 block text-xs text-stone-500">Recepty s těmito surovinami plánovač nepoužije a AI je nenavrhne.</span>
+  </label>
+
+  <button class="btn-primary">Uložit</button>
+</form>

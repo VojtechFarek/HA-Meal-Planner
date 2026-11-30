@@ -3,3 +3,11 @@
 ## 0.1.0 (unreleased)
 
 - Kostra doplňku: ingress, záložky Plánovač, Kuchařka, Nákup, Nastavení.
+- Databáze a 14 výchozích receptů, výpočet bílkovin na osobu, napojení na OpenAI a Mistral.
+- Kuchařka: hledání a filtry, editor receptů, návrhy receptů od AI jako koncepty.
+- Plánovač: týdenní mřížka (na mobilu po dnech), výměna receptů, zbytky z vaření do zásoby,
+  automatické naplánování týdne, bílkoviny na osobu a den, limit čerstvého masa.
+- Vařící dny: plánovač vaří větší várky ve dny, kdy je čas, a ostatní dny plánuje zbytky nebo rychlá jídla.
+- Nastavení „Vaření a chutě“: vařící dny, styl jídel a suroviny, které nejíte (řídí se tím plánovač i AI).
+- Nové výchozí recepty: známá domácí jídla (tortilly, club sandwich, kuře na paprice, chilli, čočka…).
+- Fotky receptů z mobilu (zmenší se už v telefonu) a ikony podle hlavní bílkoviny.
