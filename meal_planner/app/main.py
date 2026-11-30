@@ -5,11 +5,14 @@ from __future__ import annotations
 import logging
 from contextlib import asynccontextmanager
 
+import httpx
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from . import __version__
 from .config import Config, load_config
+from .db import init_db
+from .llm import create_llm_client
 from .middleware import IngressMiddleware
 from .routes import cookbook, planner, settings, shopping
 from .web import STATIC_DIR
@@ -30,14 +33,18 @@ def create_app(config: Config | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        config.data_dir.mkdir(parents=True, exist_ok=True)
-        logger.info(
-            "Jídelníček %s starting (dev=%s, ai=%s)",
-            __version__,
-            config.dev_mode,
-            f"{config.llm_provider}/{config.effective_model}" if config.ai_enabled else "off",
-        )
-        yield
+        app.state.db = init_db(config.db_path)
+        async with httpx.AsyncClient() as http:
+            app.state.http = http
+            app.state.llm = create_llm_client(config, http)
+            llm = app.state.llm
+            logger.info(
+                "Jídelníček %s starting (dev=%s, ai=%s)",
+                __version__,
+                config.dev_mode,
+                f"{llm.provider}/{llm.model}" if llm else "off",
+            )
+            yield
 
     app = FastAPI(
         title="Jídelníček",
@@ -48,6 +55,7 @@ def create_app(config: Config | None = None) -> FastAPI:
         openapi_url=None,
     )
     app.state.config = config
+    app.state.llm = None
 
     @app.get("/health", include_in_schema=False)
     async def health() -> dict:

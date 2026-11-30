@@ -31,6 +31,8 @@ MEALPLANNER_DEV=1 MEALPLANNER_DEV_INGRESS=/fake-ingress ../.venv/bin/uvicorn app
 Dev mode (`MEALPLANNER_DEV=1`) stores data in `dev-data/` (gitignored), reads options
 from `dev-data/options.json` or `MEALPLANNER_LLM_PROVIDER` / `MEALPLANNER_LLM_API_KEY` /
 `MEALPLANNER_LLM_MODEL` / `MEALPLANNER_LOG_LEVEL`, and turns off the source-IP check.
+Without an API key, dev mode uses an offline mock AI; set `MEALPLANNER_NO_AI=1` to try
+the no-AI mode instead.
 
 ### CSS
 

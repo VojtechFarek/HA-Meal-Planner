@@ -1,0 +1,136 @@
+"""Deterministic offline LLM for tests and dev mode without an API key.
+
+It goes through the same validate/retry loop as the real providers. Pass
+`responses` to script raw outputs (e.g. invalid JSON first, to test retry).
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+from typing import Any, Optional
+
+from ..normalize import normalize_name
+from ..schemas import RecipeRequest
+from .base import LLMClient
+
+_CANNED: dict[str, list[dict[str, Any]]] = {
+    "breakfast": [
+        {
+            "title": "Proteinové lívance s tvarohem",
+            "main_protein": "mlecne",
+            "protein_per_serving_g": 36,
+            "calories_per_serving": 480,
+            "prep_time_mins": 10,
+            "cook_time_mins": 10,
+            "tags": ["na sladko", "teplé"],
+            "instructions": "1. Smíchejte tvaroh, vejce a vločky.\n2. Na pánvi opečte malé lívance z obou stran.\n3. Podávejte s ovocem.",
+            "ingredients": [
+                {"name": "Tvaroh odtučněný", "quantity": 400, "unit": "g", "category": "mlecne_vejce"},
+                {"name": "Vejce", "quantity": 2, "unit": "ks", "category": "mlecne_vejce"},
+                {"name": "Ovesné vločky", "quantity": 80, "unit": "g", "category": "trvanlive"},
+                {"name": "Banán", "quantity": 1, "unit": "ks", "category": "zelenina_ovoce"},
+            ],
+        },
+    ],
+    "snack": [
+        {
+            "title": "Řecký jogurt s ořechy",
+            "main_protein": "mlecne",
+            "protein_per_serving_g": 21,
+            "calories_per_serving": 220,
+            "prep_time_mins": 3,
+            "cook_time_mins": 0,
+            "tags": ["rychlé", "bez vaření"],
+            "instructions": "1. Jogurt rozdělte do misek.\n2. Posypte nasekanými ořechy.",
+            "ingredients": [
+                {"name": "Řecký jogurt bílý 0 %", "quantity": 400, "unit": "g", "category": "mlecne_vejce"},
+                {"name": "Mandle", "quantity": 30, "unit": "g", "category": "trvanlive"},
+            ],
+        },
+    ],
+    "main": [
+        {
+            "title": "Kuřecí stehenní řízky s kuskusem",
+            "main_protein": "kure",
+            "protein_per_serving_g": 50,
+            "calories_per_serving": 680,
+            "prep_time_mins": 10,
+            "cook_time_mins": 20,
+            "tags": ["rychlé"],
+            "fresh": True,
+            "instructions": "1. Kuskus zalijte vroucí vodou a nechte 5 minut nabobtnat.\n2. Kuřecí maso osolte a opečte na pánvi.\n3. Podávejte s kuskusem a zeleninou.",
+            "ingredients": [
+                {"name": "Kuřecí stehenní řízky", "quantity": 450, "unit": "g", "category": "maso_ryby"},
+                {"name": "Kuskus", "quantity": 150, "unit": "g", "category": "trvanlive"},
+                {"name": "Cuketa", "quantity": 1, "unit": "ks", "category": "zelenina_ovoce"},
+            ],
+        },
+        {
+            "title": "Cizrnové kari se skyrem",
+            "main_protein": "lusteniny",
+            "protein_per_serving_g": 42,
+            "calories_per_serving": 700,
+            "prep_time_mins": 10,
+            "cook_time_mins": 20,
+            "tags": ["vegetariánské"],
+            "fresh": False,
+            "instructions": "1. Osmahněte cibuli s kari kořením.\n2. Přidejte cizrnu a rajčata a duste 15 minut.\n3. Podávejte se skyrem.",
+            "ingredients": [
+                {"name": "Cizrna sterilovaná", "quantity": 800, "unit": "g", "category": "trvanlive"},
+                {"name": "Drcená rajčata", "quantity": 400, "unit": "g", "category": "trvanlive"},
+                {"name": "Skyr bílý", "quantity": 300, "unit": "g", "category": "mlecne_vejce"},
+                {"name": "Cibule", "quantity": 1, "unit": "ks", "category": "zelenina_ovoce"},
+            ],
+        },
+    ],
+}
+
+
+class MockLLMClient(LLMClient):
+    provider = "mock"
+    provider_label = "Testovací AI (vývojový režim)"
+    model = "mock"
+
+    def __init__(self, responses: Optional[list[str]] = None, delay_s: float = 0.0) -> None:
+        super().__init__()
+        self._responses = list(responses) if responses is not None else None
+        self._delay_s = delay_s
+        self.calls: list[list[dict[str, str]]] = []
+
+    async def _complete(self, messages: list[dict[str, str]], req: RecipeRequest) -> str:
+        self.calls.append(messages)
+        if self._delay_s:
+            await asyncio.sleep(self._delay_s)
+        if self._responses is not None:
+            return self._responses.pop(0)
+        return json.dumps(self._canned(req), ensure_ascii=False)
+
+    @staticmethod
+    def _canned(req: RecipeRequest) -> dict[str, Any]:
+        options = _CANNED[req.meal_type]
+        if not req.fresh_meat_allowed:
+            options = [o for o in options if not o.get("fresh")] or options
+        if req.main_protein:
+            options = [o for o in options if o["main_protein"] == req.main_protein] or options
+        base = {k: v for k, v in options[0].items() if k != "fresh"}
+
+        taken = {normalize_name(t) for t in req.avoid_titles}
+        title, n = base["title"], 2
+        while normalize_name(title) in taken:
+            title = f"{base['title']} ({n}. varianta)"
+            n += 1
+
+        total = base["prep_time_mins"] + base["cook_time_mins"]
+        if req.max_total_time_mins and total > req.max_total_time_mins:
+            base["cook_time_mins"] = max(0, req.max_total_time_mins - base["prep_time_mins"])
+
+        return {
+            **base,
+            "title": title,
+            "meal_type": req.meal_type,
+            "servings": 2,
+            "protein_per_serving_g": max(base["protein_per_serving_g"], round(req.protein_target_g)),
+            "batch_friendly": False,
+            "advance_prep": [],
+        }

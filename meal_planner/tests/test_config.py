@@ -41,6 +41,13 @@ def test_env_overrides_in_dev(tmp_path):
     assert cfg.dev_ingress == "/fake-ingress"
 
 
+def test_mock_llm_only_in_dev_without_key(tmp_path):
+    assert load_config(_dev_env(tmp_path)).use_mock_llm
+    assert not load_config(_dev_env(tmp_path, MEALPLANNER_NO_AI="1")).use_mock_llm
+    assert not load_config(_dev_env(tmp_path, MEALPLANNER_LLM_API_KEY="sk-x")).use_mock_llm
+    assert not load_config({}).use_mock_llm
+
+
 def test_invalid_dev_ingress_ignored(tmp_path):
     cfg = load_config(_dev_env(tmp_path, MEALPLANNER_DEV_INGRESS="C:/Program Files/Git/fake-ingress"))
     assert cfg.dev_ingress == ""
@@ -57,6 +64,17 @@ def test_api_key_not_in_repr(tmp_path):
     _write_options(tmp_path, llm_api_key="sk-very-secret")
     cfg = load_config(_dev_env(tmp_path))
     assert "sk-very-secret" not in repr(cfg)
+
+
+def test_app_creates_db_on_startup(tmp_path):
+    with TestClient(create_app(Config(dev_mode=True, data_dir=tmp_path / "sub"))):
+        pass
+    assert (tmp_path / "sub" / "mealplanner.db").is_file()
+
+
+def test_settings_tab_shows_mock_in_dev(tmp_path):
+    with TestClient(create_app(Config(dev_mode=True, data_dir=tmp_path, use_mock_llm=True))) as c:
+        assert "Testovací AI" in c.get("/settings").text
 
 
 def test_settings_tab_ai_info(tmp_path):

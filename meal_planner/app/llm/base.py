@@ -1,0 +1,102 @@
+"""LLM client interface and the shared generate -> validate -> retry loop."""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+from abc import ABC, abstractmethod
+
+from pydantic import ValidationError
+
+from ..normalize import normalize_name
+from ..schemas import FRESH_MEAT_CATEGORY, RecipeDraft, RecipeRequest
+from . import prompts
+
+logger = logging.getLogger(__name__)
+
+# Generated recipes may come in slightly under target; the planner's hard rule
+# uses the same tolerance.
+PROTEIN_TOLERANCE = 0.85
+
+
+class LLMError(Exception):
+    """Generation failed. `str(exc)` is a friendly Czech message, safe to show."""
+
+    def __init__(self, message: str = "Nepodařilo se vytvořit recept pomocí AI. Zkuste to prosím znovu.") -> None:
+        super().__init__(message)
+
+
+class DraftRejected(ValueError):
+    """The draft parsed but breaks a request rule; the message goes back to the model."""
+
+
+def _format_validation_error(exc: ValidationError) -> str:
+    parts = []
+    for err in exc.errors()[:10]:
+        loc = ".".join(str(p) for p in err["loc"]) or "(root)"
+        parts.append(f"- {loc}: {err['msg']}")
+    return "\n".join(parts)
+
+
+def check_draft(draft: RecipeDraft, req: RecipeRequest) -> RecipeDraft:
+    """Request-specific rules on top of the schema. Raises DraftRejected."""
+    problems = []
+    taken = {normalize_name(t) for t in req.avoid_titles}
+    if normalize_name(draft.title) in taken:
+        problems.append(f"- title: \"{draft.title}\" already exists, choose a different recipe")
+    if not req.fresh_meat_allowed and draft.is_fresh_meat_fish:
+        problems.append("- ingredients: fresh meat or fish (category maso_ryby) is not allowed")
+    if draft.protein_per_serving_g < PROTEIN_TOLERANCE * req.protein_target_g:
+        problems.append(
+            f"- protein_per_serving_g: {draft.protein_per_serving_g} is below the target "
+            f"{round(req.protein_target_g)} g"
+        )
+    if req.max_total_time_mins and draft.total_time_mins > req.max_total_time_mins:
+        problems.append(
+            f"- prep_time_mins + cook_time_mins: {draft.total_time_mins} exceeds {req.max_total_time_mins}"
+        )
+    if problems:
+        raise DraftRejected("\n".join(problems))
+    return draft
+
+
+def parse_draft(content: str, req: RecipeRequest) -> RecipeDraft:
+    """Validate raw model output. Raises ValidationError or DraftRejected."""
+    draft = RecipeDraft.model_validate_json(content)
+    if draft.meal_type != req.meal_type:
+        # Harmless slip: the caller asked for a specific type, so just fix it.
+        draft = draft.model_copy(update={"meal_type": req.meal_type})
+    return check_draft(draft, req)
+
+
+class LLMClient(ABC):
+    provider: str = ""
+    provider_label: str = ""
+    model: str = ""
+
+    def __init__(self) -> None:
+        # At most one AI call at a time, per client (the app holds one client).
+        self._lock = asyncio.Lock()
+
+    @abstractmethod
+    async def _complete(self, messages: list[dict[str, str]], req: RecipeRequest) -> str:
+        """Send the chat messages, return the raw JSON text. Raise LLMError on transport errors."""
+
+    async def generate_recipe(self, req: RecipeRequest) -> RecipeDraft:
+        async with self._lock:
+            messages = prompts.build_messages(req)
+            for attempt in (1, 2):
+                content = await self._complete(messages, req)
+                try:
+                    return parse_draft(content, req)
+                except ValidationError as exc:
+                    error = _format_validation_error(exc)
+                except DraftRejected as exc:
+                    error = str(exc)
+                logger.warning("LLM draft rejected (attempt %d): %s", attempt, error.replace("\n", " "))
+                messages = [
+                    *messages,
+                    {"role": "assistant", "content": content},
+                    prompts.retry_message(error),
+                ]
+            raise LLMError("AI vrátila neplatný recept. Zkuste to prosím znovu nebo upravte zadání.")

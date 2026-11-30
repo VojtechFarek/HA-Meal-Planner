@@ -1,0 +1,317 @@
+[
+  {
+    "title": "Tvarohová miska s borůvkami a ořechy",
+    "meal_type": "breakfast",
+    "servings": 2,
+    "prep_time_mins": 5,
+    "cook_time_mins": 0,
+    "protein_per_serving_g": 38,
+    "calories_per_serving": 470,
+    "main_protein": "mlecne",
+    "tags": ["rychlé", "na sladko", "bez vaření"],
+    "batch_friendly": false,
+    "instructions": "1. Tvaroh vyšlehejte se lžící medu a trochou vody nebo mléka do hladka.\n2. Rozdělte do dvou misek.\n3. Navrch dejte vločky, rozmražené borůvky a nasekané ořechy.\n4. Pokapejte zbytkem medu.",
+    "advance_prep": [
+      {"action": "Přendat mražené borůvky do lednice", "hours_before": 8}
+    ],
+    "ingredients": [
+      {"name": "Tvaroh odtučněný", "quantity": 500, "unit": "g", "category": "mlecne_vejce"},
+      {"name": "Borůvky mražené", "quantity": 200, "unit": "g", "category": "mrazene"},
+      {"name": "Ovesné vločky", "quantity": 60, "unit": "g", "category": "trvanlive"},
+      {"name": "Vlašské ořechy", "quantity": 30, "unit": "g", "category": "trvanlive"},
+      {"name": "Med", "quantity": 20, "unit": "g", "category": "trvanlive"}
+    ]
+  },
+  {
+    "title": "Míchaná vejce s cottage a celozrnným chlebem",
+    "meal_type": "breakfast",
+    "servings": 2,
+    "prep_time_mins": 5,
+    "cook_time_mins": 8,
+    "protein_per_serving_g": 37,
+    "calories_per_serving": 490,
+    "main_protein": "vejce",
+    "tags": ["rychlé", "teplé"],
+    "batch_friendly": false,
+    "instructions": "1. Vejce rozšlehejte se špetkou soli a pepře.\n2. Na pánvi rozpusťte máslo a vejce za stálého míchání pomalu srazte, aby zůstala krémová.\n3. Stáhněte z ohně a vmíchejte cottage a nasekanou pažitku.\n4. Podávejte s chlebem a rozpůlenými rajčaty.",
+    "advance_prep": [],
+    "ingredients": [
+      {"name": "Vejce", "quantity": 6, "unit": "ks", "category": "mlecne_vejce"},
+      {"name": "Cottage cheese", "quantity": 200, "unit": "g", "category": "mlecne_vejce"},
+      {"name": "Máslo", "quantity": 10, "unit": "g", "category": "mlecne_vejce"},
+      {"name": "Celozrnný chléb", "quantity": 120, "unit": "g", "category": "pecivo"},
+      {"name": "Cherry rajčata", "quantity": 200, "unit": "g", "category": "zelenina_ovoce"},
+      {"name": "Pažitka", "quantity": 1, "unit": "ks", "category": "zelenina_ovoce"}
+    ]
+  },
+  {
+    "title": "Overnight oats se skyrem a jahodami",
+    "meal_type": "breakfast",
+    "servings": 2,
+    "prep_time_mins": 10,
+    "cook_time_mins": 0,
+    "protein_per_serving_g": 34,
+    "calories_per_serving": 495,
+    "main_protein": "mlecne",
+    "tags": ["na sladko", "bez vaření", "do krabičky"],
+    "batch_friendly": false,
+    "instructions": "1. Večer smíchejte vločky s mlékem a nechte přes noc v lednici ve dvou sklenicích.\n2. Ráno do každé sklenice vmíchejte polovinu skyru.\n3. Navrch dejte nakrájené jahody a lžíci arašídového másla.",
+    "advance_prep": [
+      {"action": "Zalít ovesné vločky mlékem a dát přes noc do lednice", "hours_before": 8}
+    ],
+    "ingredients": [
+      {"name": "Ovesné vločky", "quantity": 100, "unit": "g", "category": "trvanlive"},
+      {"name": "Mléko polotučné", "quantity": 400, "unit": "ml", "category": "mlecne_vejce"},
+      {"name": "Skyr bílý", "quantity": 300, "unit": "g", "category": "mlecne_vejce"},
+      {"name": "Jahody", "quantity": 200, "unit": "g", "category": "zelenina_ovoce"},
+      {"name": "Arašídové máslo", "quantity": 30, "unit": "g", "category": "trvanlive"}
+    ]
+  },
+  {
+    "title": "Skyr s borůvkami",
+    "meal_type": "snack",
+    "servings": 2,
+    "prep_time_mins": 2,
+    "cook_time_mins": 0,
+    "protein_per_serving_g": 23,
+    "calories_per_serving": 175,
+    "main_protein": "mlecne",
+    "tags": ["rychlé", "na sladko", "bez vaření"],
+    "batch_friendly": false,
+    "instructions": "1. Skyr rozdělte do dvou misek.\n2. Navrch dejte borůvky.",
+    "advance_prep": [],
+    "ingredients": [
+      {"name": "Skyr bílý", "quantity": 400, "unit": "g", "category": "mlecne_vejce"},
+      {"name": "Borůvky", "quantity": 150, "unit": "g", "category": "zelenina_ovoce"}
+    ]
+  },
+  {
+    "title": "Cottage s ředkvičkami a knäckebrotem",
+    "meal_type": "snack",
+    "servings": 2,
+    "prep_time_mins": 5,
+    "cook_time_mins": 0,
+    "protein_per_serving_g": 25,
+    "calories_per_serving": 270,
+    "main_protein": "mlecne",
+    "tags": ["rychlé", "slané", "bez vaření"],
+    "batch_friendly": false,
+    "instructions": "1. Ředkvičky nakrájejte na kolečka.\n2. Cottage promíchejte se špetkou soli a pepře.\n3. Podávejte s ředkvičkami a knäckebrotem.",
+    "advance_prep": [],
+    "ingredients": [
+      {"name": "Cottage cheese", "quantity": 400, "unit": "g", "category": "mlecne_vejce"},
+      {"name": "Ředkvičky", "quantity": 100, "unit": "g", "category": "zelenina_ovoce"},
+      {"name": "Knäckebrot žitný", "quantity": 40, "unit": "g", "category": "pecivo"}
+    ]
+  },
+  {
+    "title": "Tuňáková pomazánka s vejcem a okurkou",
+    "meal_type": "snack",
+    "servings": 2,
+    "prep_time_mins": 10,
+    "cook_time_mins": 10,
+    "protein_per_serving_g": 31,
+    "calories_per_serving": 205,
+    "main_protein": "ryba",
+    "tags": ["slané", "do krabičky"],
+    "batch_friendly": false,
+    "instructions": "1. Vejce uvařte natvrdo (10 minut), zchlaďte a oloupejte.\n2. Tuňáka sceďte a rozmačkejte vidličkou.\n3. Smíchejte s jogurtem, nasekanými vejci, solí a pepřem.\n4. Podávejte s okurkou nakrájenou na plátky.",
+    "advance_prep": [],
+    "ingredients": [
+      {"name": "Tuňák ve vlastní šťávě", "quantity": 160, "unit": "g", "category": "trvanlive"},
+      {"name": "Vejce", "quantity": 2, "unit": "ks", "category": "mlecne_vejce"},
+      {"name": "Řecký jogurt bílý 0 %", "quantity": 100, "unit": "g", "category": "mlecne_vejce"},
+      {"name": "Salátová okurka", "quantity": 1, "unit": "ks", "category": "zelenina_ovoce"}
+    ]
+  },
+  {
+    "title": "Kuřecí prsa s rýží a brokolicí",
+    "meal_type": "main",
+    "servings": 2,
+    "prep_time_mins": 10,
+    "cook_time_mins": 20,
+    "protein_per_serving_g": 56,
+    "calories_per_serving": 625,
+    "main_protein": "kure",
+    "tags": ["rychlé", "do krabičky", "bez lepku"],
+    "batch_friendly": true,
+    "instructions": "1. Rýži propláchněte a uvařte podle návodu.\n2. Kuřecí prsa nakrájejte na kostky, osolte, opepřete a orestujte na oleji dozlatova.\n3. Přidejte prolisovaný česnek a sójovou omáčku a krátce provařte.\n4. Brokolici rozdělte na růžičky a vařte v páře 5 minut.\n5. Podávejte kuře s rýží a brokolicí.",
+    "advance_prep": [],
+    "ingredients": [
+      {"name": "Kuřecí prsa", "quantity": 400, "unit": "g", "category": "maso_ryby"},
+      {"name": "Rýže basmati", "quantity": 150, "unit": "g", "category": "trvanlive"},
+      {"name": "Brokolice", "quantity": 400, "unit": "g", "category": "zelenina_ovoce"},
+      {"name": "Česnek", "quantity": 1, "unit": "ks", "category": "zelenina_ovoce"},
+      {"name": "Sójová omáčka", "quantity": 20, "unit": "ml", "category": "trvanlive"},
+      {"name": "Olivový olej", "quantity": 15, "unit": "ml", "category": "trvanlive"}
+    ]
+  },
+  {
+    "title": "Pečený losos s bramborami a fazolkami",
+    "meal_type": "main",
+    "servings": 2,
+    "prep_time_mins": 10,
+    "cook_time_mins": 25,
+    "protein_per_serving_g": 49,
+    "calories_per_serving": 755,
+    "main_protein": "ryba",
+    "tags": ["z trouby", "bez lepku"],
+    "batch_friendly": false,
+    "instructions": "1. Troubu předehřejte na 200 °C.\n2. Brambory nakrájejte na měsíčky, promíchejte s polovinou oleje a solí a pečte 15 minut.\n3. Přidejte na plech lososa, pokapejte citronem a zbytkem oleje, osolte a pečte dalších 10–12 minut.\n4. Fazolky uvařte v osolené vodě 6 minut.\n5. Podávejte lososa s bramborami, fazolkami a měsíčkem citronu.",
+    "advance_prep": [],
+    "ingredients": [
+      {"name": "Losos filet", "quantity": 400, "unit": "g", "category": "maso_ryby"},
+      {"name": "Brambory", "quantity": 600, "unit": "g", "category": "zelenina_ovoce"},
+      {"name": "Zelené fazolky mražené", "quantity": 300, "unit": "g", "category": "mrazene"},
+      {"name": "Citron", "quantity": 1, "unit": "ks", "category": "zelenina_ovoce"},
+      {"name": "Olivový olej", "quantity": 15, "unit": "ml", "category": "trvanlive"}
+    ]
+  },
+  {
+    "title": "Hovězí chilli con carne",
+    "meal_type": "main",
+    "servings": 4,
+    "prep_time_mins": 15,
+    "cook_time_mins": 75,
+    "protein_per_serving_g": 64,
+    "calories_per_serving": 820,
+    "main_protein": "hovezi",
+    "tags": ["pikantní", "do krabičky", "na více dní"],
+    "batch_friendly": true,
+    "instructions": "1. Namočené fazole sceďte, zalijte čerstvou vodou a vařte doměkka (asi 50 minut).\n2. Na oleji osmahněte nakrájenou cibuli, přidejte mleté maso a opečte dohněda.\n3. Přidejte nakrájenou papriku, kmín, chilli, sůl a drcená rajčata a duste 20 minut.\n4. Vmíchejte uvařené fazole a provařte dalších 10 minut.\n5. Podávejte s rýží. Druhou polovinu uchovejte v lednici nejvýše 3 dny.",
+    "advance_prep": [
+      {"action": "Namočit červené fazole do studené vody", "hours_before": 12}
+    ],
+    "ingredients": [
+      {"name": "Hovězí mleté maso", "quantity": 800, "unit": "g", "category": "maso_ryby"},
+      {"name": "Červené fazole suché", "quantity": 300, "unit": "g", "category": "trvanlive"},
+      {"name": "Drcená rajčata", "quantity": 800, "unit": "g", "category": "trvanlive"},
+      {"name": "Cibule", "quantity": 2, "unit": "ks", "category": "zelenina_ovoce"},
+      {"name": "Červená paprika", "quantity": 2, "unit": "ks", "category": "zelenina_ovoce"},
+      {"name": "Rýže basmati", "quantity": 200, "unit": "g", "category": "trvanlive"},
+      {"name": "Kmín mletý", "quantity": 5, "unit": "g", "category": "trvanlive"},
+      {"name": "Olej", "quantity": 15, "unit": "ml", "category": "trvanlive"}
+    ]
+  },
+  {
+    "title": "Krůtí ragú s celozrnnými těstovinami",
+    "meal_type": "main",
+    "servings": 4,
+    "prep_time_mins": 15,
+    "cook_time_mins": 30,
+    "protein_per_serving_g": 61,
+    "calories_per_serving": 645,
+    "main_protein": "kruta",
+    "tags": ["do krabičky", "na více dní"],
+    "batch_friendly": true,
+    "instructions": "1. Krůtí prsa nakrájejte na malé kostky.\n2. Na oleji osmahněte nakrájenou cibuli, přidejte maso a opečte.\n3. Přidejte cuketu nakrájenou na kostičky a passatu, osolte, opepřete a duste 15 minut.\n4. Těstoviny uvařte podle návodu a promíchejte s ragú.\n5. Posypte strouhaným parmazánem.",
+    "advance_prep": [],
+    "ingredients": [
+      {"name": "Krůtí prsa", "quantity": 800, "unit": "g", "category": "maso_ryby"},
+      {"name": "Celozrnné těstoviny", "quantity": 320, "unit": "g", "category": "trvanlive"},
+      {"name": "Passata", "quantity": 700, "unit": "ml", "category": "trvanlive"},
+      {"name": "Cuketa", "quantity": 2, "unit": "ks", "category": "zelenina_ovoce"},
+      {"name": "Cibule", "quantity": 1, "unit": "ks", "category": "zelenina_ovoce"},
+      {"name": "Parmazán", "quantity": 40, "unit": "g", "category": "mlecne_vejce"},
+      {"name": "Olivový olej", "quantity": 15, "unit": "ml", "category": "trvanlive"}
+    ]
+  },
+  {
+    "title": "Čočkový dahl s řeckým jogurtem",
+    "meal_type": "main",
+    "servings": 4,
+    "prep_time_mins": 10,
+    "cook_time_mins": 30,
+    "protein_per_serving_g": 51,
+    "calories_per_serving": 835,
+    "main_protein": "lusteniny",
+    "tags": ["vegetariánské", "do krabičky", "na více dní", "bez lepku"],
+    "batch_friendly": true,
+    "instructions": "1. Na oleji osmahněte nakrájenou cibuli a česnek, přidejte kari koření.\n2. Přidejte propláchnutou čočku, drcená rajčata, kokosové mléko a 600 ml vody.\n3. Vařte 20–25 minut, dokud se čočka nerozpadne. Osolte.\n4. Mezitím uvařte rýži.\n5. Podávejte s rýží a velkou lžící jogurtu.",
+    "advance_prep": [],
+    "ingredients": [
+      {"name": "Červená čočka", "quantity": 500, "unit": "g", "category": "trvanlive"},
+      {"name": "Rýže basmati", "quantity": 200, "unit": "g", "category": "trvanlive"},
+      {"name": "Kokosové mléko light", "quantity": 400, "unit": "ml", "category": "trvanlive"},
+      {"name": "Drcená rajčata", "quantity": 800, "unit": "g", "category": "trvanlive"},
+      {"name": "Řecký jogurt bílý 0 %", "quantity": 600, "unit": "g", "category": "mlecne_vejce"},
+      {"name": "Cibule", "quantity": 1, "unit": "ks", "category": "zelenina_ovoce"},
+      {"name": "Česnek", "quantity": 1, "unit": "ks", "category": "zelenina_ovoce"},
+      {"name": "Kari koření", "quantity": 10, "unit": "g", "category": "trvanlive"},
+      {"name": "Olej", "quantity": 15, "unit": "ml", "category": "trvanlive"}
+    ]
+  },
+  {
+    "title": "Tofu s arašídovou omáčkou a edamame",
+    "meal_type": "main",
+    "servings": 2,
+    "prep_time_mins": 15,
+    "cook_time_mins": 15,
+    "protein_per_serving_g": 52,
+    "calories_per_serving": 790,
+    "main_protein": "rostlinne",
+    "tags": ["vegetariánské", "asijské"],
+    "batch_friendly": false,
+    "instructions": "1. Naložené tofu osušte a opečte na pánvi dokřupava.\n2. Arašídové máslo rozmíchejte se sójovou omáčkou a 4 lžícemi teplé vody.\n3. Nudle připravte podle návodu, edamame uvařte 4 minuty.\n4. Na pánvi krátce orestujte papriku nakrájenou na nudličky, přidejte tofu, edamame a omáčku.\n5. Promíchejte s nudlemi a posypte jarní cibulkou.",
+    "advance_prep": [
+      {"action": "Naložit tofu do sójové omáčky", "hours_before": 2}
+    ],
+    "ingredients": [
+      {"name": "Tofu natural", "quantity": 400, "unit": "g", "category": "mlecne_vejce"},
+      {"name": "Edamame mražené", "quantity": 200, "unit": "g", "category": "mrazene"},
+      {"name": "Rýžové nudle", "quantity": 120, "unit": "g", "category": "trvanlive"},
+      {"name": "Arašídové máslo", "quantity": 40, "unit": "g", "category": "trvanlive"},
+      {"name": "Sójová omáčka", "quantity": 40, "unit": "ml", "category": "trvanlive"},
+      {"name": "Červená paprika", "quantity": 2, "unit": "ks", "category": "zelenina_ovoce"},
+      {"name": "Jarní cibulka", "quantity": 1, "unit": "ks", "category": "zelenina_ovoce"}
+    ]
+  },
+  {
+    "title": "Shakshuka s fetou a cizrnou",
+    "meal_type": "main",
+    "servings": 2,
+    "prep_time_mins": 10,
+    "cook_time_mins": 20,
+    "protein_per_serving_g": 44,
+    "calories_per_serving": 740,
+    "main_protein": "vejce",
+    "tags": ["vegetariánské", "jedna pánev"],
+    "batch_friendly": false,
+    "instructions": "1. Na oleji osmahněte nakrájenou cibuli a papriku.\n2. Přidejte drcená rajčata, scezenou cizrnu, sůl, kmín a mletou papriku a duste 10 minut.\n3. Ve směsi udělejte 6 důlků, rozklepněte do nich vejce a pod pokličkou nechte 6–8 minut, dokud bílky neztuhnou.\n4. Posypte rozdrobenou fetou a podávejte s chlebem.",
+    "advance_prep": [],
+    "ingredients": [
+      {"name": "Vejce", "quantity": 6, "unit": "ks", "category": "mlecne_vejce"},
+      {"name": "Cizrna sterilovaná", "quantity": 400, "unit": "g", "category": "trvanlive"},
+      {"name": "Drcená rajčata", "quantity": 400, "unit": "g", "category": "trvanlive"},
+      {"name": "Feta light", "quantity": 100, "unit": "g", "category": "mlecne_vejce"},
+      {"name": "Červená paprika", "quantity": 1, "unit": "ks", "category": "zelenina_ovoce"},
+      {"name": "Cibule", "quantity": 1, "unit": "ks", "category": "zelenina_ovoce"},
+      {"name": "Celozrnný chléb", "quantity": 100, "unit": "g", "category": "pecivo"},
+      {"name": "Olivový olej", "quantity": 10, "unit": "ml", "category": "trvanlive"}
+    ]
+  },
+  {
+    "title": "Vepřová panenka s bramborovou kaší a mrkví",
+    "meal_type": "main",
+    "servings": 2,
+    "prep_time_mins": 15,
+    "cook_time_mins": 25,
+    "protein_per_serving_g": 53,
+    "calories_per_serving": 625,
+    "main_protein": "veprove",
+    "tags": ["klasika", "bez lepku"],
+    "batch_friendly": false,
+    "instructions": "1. Brambory oloupejte, nakrájejte a vařte v osolené vodě 20 minut.\n2. Naloženou panenku opečte na pánvi ze všech stran a dopečte v troubě na 180 °C asi 12 minut. Nechte 5 minut odpočinout.\n3. Mrkev nakrájejte na hranolky a vařte v páře 8 minut.\n4. Brambory sceďte a rozšťouchejte s teplým mlékem a máslem, osolte.\n5. Panenku nakrájejte na medailonky a podávejte s kaší a mrkví.",
+    "advance_prep": [
+      {"action": "Potřít panenku hořčicí a kořením a dát do lednice", "hours_before": 2}
+    ],
+    "ingredients": [
+      {"name": "Vepřová panenka", "quantity": 400, "unit": "g", "category": "maso_ryby"},
+      {"name": "Brambory", "quantity": 600, "unit": "g", "category": "zelenina_ovoce"},
+      {"name": "Mrkev", "quantity": 300, "unit": "g", "category": "zelenina_ovoce"},
+      {"name": "Mléko polotučné", "quantity": 100, "unit": "ml", "category": "mlecne_vejce"},
+      {"name": "Máslo", "quantity": 15, "unit": "g", "category": "mlecne_vejce"},
+      {"name": "Plnotučná hořčice", "quantity": 20, "unit": "g", "category": "trvanlive"}
+    ]
+  }
+]

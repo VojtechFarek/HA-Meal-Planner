@@ -1,0 +1,195 @@
+"""Pydantic models and domain enums (SPEC §6)."""
+
+from __future__ import annotations
+
+from typing import Annotated, Literal, Optional, get_args
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
+
+# --- Enums --------------------------------------------------------------------
+
+MealType = Literal["breakfast", "main", "snack"]
+SlotType = Literal["breakfast", "snack_am", "lunch", "snack_pm", "dinner"]
+Unit = Literal["g", "ml", "ks"]
+IngredientCategory = Literal[
+    "maso_ryby", "mlecne_vejce", "zelenina_ovoce", "pecivo", "trvanlive", "mrazene", "ostatni"
+]
+MainProtein = Literal[
+    "kure", "kruta", "hovezi", "veprove", "ryba", "vejce", "mlecne", "lusteniny", "rostlinne", "jine"
+]
+RecipeStatus = Literal["draft", "saved"]
+RecipeSource = Literal["seed", "manual", "ai"]
+
+MEAL_TYPES: tuple[str, ...] = get_args(MealType)
+SLOT_TYPES: tuple[str, ...] = get_args(SlotType)  # in day order
+UNITS: tuple[str, ...] = get_args(Unit)
+INGREDIENT_CATEGORIES: tuple[str, ...] = get_args(IngredientCategory)
+MAIN_PROTEINS: tuple[str, ...] = get_args(MainProtein)
+
+SLOT_MEAL_TYPE: dict[str, str] = {
+    "breakfast": "breakfast",
+    "snack_am": "snack",
+    "lunch": "main",
+    "snack_pm": "snack",
+    "dinner": "main",
+}
+
+FRESH_MEAT_CATEGORY = "maso_ryby"
+
+
+# --- Recipes ------------------------------------------------------------------
+
+def _text(max_length: int, min_length: int = 0):
+    return Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=min_length, max_length=max_length)
+    ]
+
+
+class Ingredient(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: _text(80, 1)
+    quantity: float = Field(gt=0, le=100_000)
+    unit: Unit
+    category: IngredientCategory
+
+
+
+class AdvancePrep(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    action: _text(120, 1)
+    hours_before: int = Field(ge=1, le=72)
+
+
+
+class RecipeContent(BaseModel):
+    """Fields shared by user-edited recipes and AI drafts."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    title: _text(100, 1)
+    meal_type: MealType
+    servings: int = Field(ge=1, le=12)
+    prep_time_mins: int = Field(ge=0, le=600)
+    cook_time_mins: int = Field(ge=0, le=1440)
+    protein_per_serving_g: float = Field(ge=0, le=300)
+    calories_per_serving: int = Field(ge=0, le=5000)
+    main_protein: MainProtein
+    tags: list[str] = Field(max_length=10)
+    batch_friendly: bool
+    instructions: _text(6000)
+    advance_prep: list[AdvancePrep] = Field(max_length=10)
+    ingredients: list[Ingredient] = Field(min_length=1, max_length=40)
+
+
+    @field_validator("tags")
+    @classmethod
+    def _clean_tags(cls, tags: list[str]) -> list[str]:
+        seen: list[str] = []
+        for tag in tags:
+            tag = " ".join(tag.split()).lower()[:30]
+            if tag and tag not in seen:
+                seen.append(tag)
+        return seen
+
+    @property
+    def total_time_mins(self) -> int:
+        return self.prep_time_mins + self.cook_time_mins
+
+    @property
+    def is_fresh_meat_fish(self) -> bool:
+        return any(i.category == FRESH_MEAT_CATEGORY for i in self.ingredients)
+
+
+class RecipeIn(RecipeContent):
+    """A recipe as created or edited by the user (and the seed file)."""
+
+    notes: str = Field(default="", max_length=4000)
+    rating: Optional[int] = Field(default=None, ge=1, le=5)
+    is_favorite: bool = False
+
+
+class Recipe(RecipeIn):
+    id: int
+    status: RecipeStatus
+    source: RecipeSource
+    created_at: str
+    updated_at: str
+
+
+# --- LLM I/O ------------------------------------------------------------------
+
+class RecipeDraft(RecipeContent):
+    """What the LLM must return. Every field is required (strict JSON schema)."""
+
+
+class RecipeRequest(BaseModel):
+    meal_type: MealType
+    protein_target_g: float = Field(gt=0, le=300, description="per 1 serving")
+    main_protein: Optional[MainProtein] = None
+    avoid_main_proteins: list[MainProtein] = Field(default_factory=list)
+    fresh_meat_allowed: bool = True
+    max_total_time_mins: Optional[int] = Field(default=None, ge=5, le=600)
+    hint: str = Field(default="", max_length=300)
+    avoid_titles: list[str] = Field(default_factory=list)
+
+
+# --- Persons & settings ---------------------------------------------------------
+
+class Person(BaseModel):
+    id: int
+    name: _text(40, 1)
+    daily_protein_target_g: int = Field(gt=0, le=500)
+    portion_factor: float = Field(gt=0, le=5)
+
+
+DEFAULT_SLOT_PROTEIN_SHARE: dict[str, float] = {
+    "breakfast": 0.25,
+    "snack_am": 0.10,
+    "lunch": 0.25,
+    "snack_pm": 0.10,
+    "dinner": 0.30,
+}
+DEFAULT_ORDER_WARNING_DAYS: dict[str, int] = {
+    "maso_ryby": 3,
+    "pecivo": 3,
+    "mlecne_vejce": 7,
+    "zelenina_ovoce": 7,
+    "trvanlive": 30,
+    "mrazene": 30,
+    "ostatni": 30,
+}
+
+
+class HouseholdSettings(BaseModel):
+    """Settings edited in the Preferences tab (stored per key in `settings`)."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    fridge_max_fresh_meat_per_week: int = Field(default=3, ge=0, le=21)
+    leftover_max_days: int = Field(default=3, ge=1, le=7)
+    no_repeat_days: int = Field(default=7, ge=0, le=60)
+    new_ai_recipes_per_week: int = Field(default=2, ge=0, le=14)
+    slot_protein_share: dict[SlotType, float] = Field(
+        default_factory=lambda: dict(DEFAULT_SLOT_PROTEIN_SHARE)
+    )
+    order_warning_days: dict[IngredientCategory, int] = Field(
+        default_factory=lambda: dict(DEFAULT_ORDER_WARNING_DAYS)
+    )
+
+    @model_validator(mode="after")
+    def _check_maps(self) -> "HouseholdSettings":
+        share = self.slot_protein_share
+        if set(share) != set(SLOT_TYPES):
+            raise ValueError("slot_protein_share must have a value for every slot")
+        if any(v < 0 or v > 1 for v in share.values()):
+            raise ValueError("slot_protein_share values must be between 0 and 1")
+        if abs(sum(share.values()) - 1.0) > 0.011:
+            raise ValueError("slot_protein_share values must add up to 1")
+        days = self.order_warning_days
+        if set(days) != set(INGREDIENT_CATEGORIES):
+            raise ValueError("order_warning_days must have a value for every category")
+        if any(v < 0 or v > 365 for v in days.values()):
+            raise ValueError("order_warning_days values must be between 0 and 365")
+        return self

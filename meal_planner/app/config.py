@@ -50,6 +50,8 @@ class Config:
     log_level: str = "info"
     # Dev only: pretend to sit behind HA ingress at this prefix.
     dev_ingress: str = ""
+    # Dev only: use the offline MockLLMClient when no API key is set.
+    use_mock_llm: bool = False
 
     @property
     def ai_enabled(self) -> bool:
@@ -112,11 +114,16 @@ def load_config(env: Mapping[str, str] | None = None) -> Config:
             logger.warning("Ignoring invalid MEALPLANNER_DEV_INGRESS %r", dev_ingress)
             dev_ingress = ""
 
+    api_key = str(options.get("llm_api_key") or "").strip()
+    # MEALPLANNER_NO_AI=1 lets dev mode exercise the no-AI UI instead of the mock.
+    use_mock_llm = dev_mode and not api_key and not _truthy(env.get("MEALPLANNER_NO_AI"))
+
     return Config(
         dev_mode=dev_mode,
         data_dir=data_dir,
         llm_provider=provider,
-        llm_api_key=str(options.get("llm_api_key") or "").strip(),
+        llm_api_key=api_key,
+        use_mock_llm=use_mock_llm,
         llm_model=str(options.get("llm_model") or "").strip(),
         log_level=log_level,
         dev_ingress=dev_ingress,
