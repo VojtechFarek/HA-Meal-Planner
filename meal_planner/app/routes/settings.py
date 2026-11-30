@@ -1,0 +1,183 @@
+"""Preferences tab (SPEC §7.8). Each section saves on its own and re-renders itself."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from fastapi import APIRouter, Form, Request
+from pydantic import ValidationError
+
+from ..repositories import persons as persons_repo
+from ..repositories import settings as settings_repo
+from ..repositories import staples as staples_repo
+from ..schemas import INGREDIENT_CATEGORIES, SLOT_TYPES, HouseholdSettings, Person
+from ..web import render, toast
+
+router = APIRouter()
+
+SAVED = toast("Uloženo.")
+
+
+def _ai_info(request: Request):
+    llm = request.app.state.llm
+    return {"provider": llm.provider_label, "model": llm.model} if llm else None
+
+
+def _context(conn) -> dict[str, Any]:
+    return {
+        "household": settings_repo.load(conn),
+        "persons": persons_repo.list_persons(conn),
+        "brands": staples_repo.list_brands(conn),
+        "staples": staples_repo.list_staples(conn),
+        "errors": [],
+    }
+
+
+@router.get("/settings")
+def settings_page(request: Request):
+    with request.app.state.db.connection() as conn:
+        ctx = _context(conn)
+    return render(request, "settings.html", active="settings", ai_info=_ai_info(request), **ctx)
+
+
+def _section(request: Request, template: str, *, errors=None, headers=None):
+    with request.app.state.db.connection() as conn:
+        ctx = _context(conn)
+    ctx["errors"] = errors or []
+    if errors:
+        headers = toast("Nastavení se neuložilo.", "error")
+    return render(request, template, headers=headers, **ctx)
+
+
+def _update_settings(request: Request, updates: dict[str, Any]) -> list[str]:
+    """Validate and store. Returns Czech errors (nothing is stored on error)."""
+    with request.app.state.db.connection() as conn:
+        current = settings_repo.load(conn)
+        try:
+            household = HouseholdSettings.model_validate({**current.model_dump(), **updates})
+        except ValidationError as exc:
+            return [_settings_error(exc)]
+        settings_repo.save(conn, household)
+    return []
+
+
+def _settings_error(exc: ValidationError) -> str:
+    text = str(exc)
+    if "slot_protein_share" in text and "add up" in text:
+        return "Podíly bílkovin musí dát dohromady 100 %."
+    return "Některá hodnota je mimo povolený rozsah, nic se neuložilo."
+
+
+def _num(value: Any) -> Any:
+    raw = str(value or "").strip().replace(",", ".")
+    return raw if raw else None
+
+
+# --- Persons -----------------------------------------------------------------------------------
+
+@router.post("/settings/persons")
+async def save_persons(request: Request):
+    form = await request.form()
+    errors = []
+    with request.app.state.db.connection() as conn:
+        updated = []
+        for person in persons_repo.list_persons(conn):
+            prefix = f"person_{person.id}_"
+            try:
+                updated.append(Person(
+                    id=person.id,
+                    name=form.get(prefix + "name") or "",
+                    daily_protein_target_g=_num(form.get(prefix + "target")),
+                    portion_factor=_num(form.get(prefix + "factor")),
+                ))
+            except ValidationError:
+                errors.append(f"{person.name}: zkontrolujte jméno, cíl (1–500 g) a porci (0,1–5).")
+        if not errors:
+            for person in updated:
+                persons_repo.update_person(conn, person)
+    return _section(request, "_persons_settings.html", errors=errors, headers=SAVED)
+
+
+# --- Cooking & taste -------------------------------------------------------------------------------
+
+def _weekdays(values) -> list[int]:
+    return [int(v) for v in values if str(v).isdigit()]
+
+
+@router.post("/settings/cooking")
+async def save_cooking(request: Request):
+    form = await request.form()
+    errors = _update_settings(request, {
+        "cooking_days": _weekdays(form.getlist("cooking_days")),
+        "work_days": _weekdays(form.getlist("work_days")),
+        "portable_breakfast_on_work_days": form.get("portable_breakfast_on_work_days") == "on",
+        "quick_meal_max_mins": _num(form.get("quick_meal_max_mins")),
+        "batch_max_leftovers": _num(form.get("batch_max_leftovers")),
+        "leftover_max_days": _num(form.get("leftover_max_days")),
+        "food_style": form.get("food_style") or "",
+        "disliked_ingredients": [x for x in (form.get("disliked_ingredients") or "").split(",") if x.strip()],
+    })
+    return _section(request, "_cooking_settings.html", errors=errors, headers=SAVED)
+
+
+# --- Planning rules ------------------------------------------------------------------------------
+
+@router.post("/settings/planning")
+async def save_planning(request: Request):
+    form = await request.form()
+    try:
+        shares = {s: float(_num(form.get(f"share_{s}")) or 0) / 100 for s in SLOT_TYPES}
+        warn_days = {c: _num(form.get(f"warn_{c}")) for c in INGREDIENT_CATEGORIES}
+    except ValueError:
+        return _section(request, "_planning_settings.html", errors=["Zadejte čísla."])
+    errors = _update_settings(request, {
+        "fridge_max_fresh_meat_per_week": _num(form.get("fridge_max_fresh_meat_per_week")),
+        "no_repeat_days": _num(form.get("no_repeat_days")),
+        "new_ai_recipes_per_week": _num(form.get("new_ai_recipes_per_week")),
+        "slot_protein_share": shares,
+        "order_warning_days": warn_days,
+    })
+    return _section(request, "_planning_settings.html", errors=errors, headers=SAVED)
+
+
+# --- Brands ----------------------------------------------------------------------------------------
+
+@router.post("/settings/brands")
+def save_brand(
+    request: Request,
+    ingredient_name: str = Form(""),
+    preferred_product: str = Form(""),
+    note: str = Form(""),
+):
+    if not ingredient_name.strip() or not preferred_product.strip():
+        return _section(request, "_brands_settings.html", errors=["Vyplňte surovinu i výrobek."])
+    with request.app.state.db.connection() as conn:
+        staples_repo.upsert_brand(conn, ingredient_name[:80], preferred_product[:120], note[:200])
+    return _section(request, "_brands_settings.html", headers=SAVED)
+
+
+@router.post("/settings/brands/{brand_id:int}/delete")
+def delete_brand(request: Request, brand_id: int):
+    with request.app.state.db.connection() as conn:
+        staples_repo.delete_brand(conn, brand_id)
+    return _section(request, "_brands_settings.html")
+
+
+# --- Staples -------------------------------------------------------------------------------------
+
+@router.post("/settings/staples")
+def add_staple(request: Request, name: str = Form("")):
+    if not name.strip():
+        return _section(request, "_staples_settings.html")
+    with request.app.state.db.connection() as conn:
+        for part in name.split(","):
+            if part.strip():
+                staples_repo.add_staple(conn, part[:60])
+    return _section(request, "_staples_settings.html")
+
+
+@router.post("/settings/staples/delete")
+def remove_staple(request: Request, name: str = Form(...)):
+    with request.app.state.db.connection() as conn:
+        staples_repo.remove_staple(conn, name)
+    return _section(request, "_staples_settings.html")

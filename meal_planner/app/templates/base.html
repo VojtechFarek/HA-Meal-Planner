@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Jídelníček{% endblock %} · Jídelníček</title>
+  <link rel="stylesheet" href="{{ base }}/static/app.css?v={{ version }}">
+  <script src="{{ base }}/static/htmx.min.js?v={{ version }}" defer></script>
+  <script src="{{ base }}/static/app.js?v={{ version }}" defer></script>
+</head>
+<body class="min-h-screen bg-stone-50 text-stone-900 antialiased">
+  <header class="sticky top-0 z-20 border-b border-stone-200 bg-white/95 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl items-center gap-4 px-4">
+      <a href="{{ base }}/" class="py-3 text-lg font-semibold text-emerald-700">Jídelníček</a>
+      <nav class="-mb-px flex flex-1 gap-1 overflow-x-auto" aria-label="Hlavní navigace">
+        {% for key, label, path in tabs %}
+        <a href="{{ base }}{{ path }}"
+           class="whitespace-nowrap border-b-2 px-3 py-3 text-sm font-medium {% if active == key %}border-emerald-600 text-emerald-700{% else %}border-transparent text-stone-500 hover:border-stone-300 hover:text-stone-700{% endif %}"
+           {% if active == key %}aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-4 py-6">
+    {% block content %}{% endblock %}
+  </main>
+
+  <div id="modal"></div>
+  <div id="toasts" class="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex flex-col items-center gap-2 px-4" aria-live="polite"></div>
+</body>
+</html>

@@ -1,3 +1,7 @@
+# Claude
+CLAUDE.md
+SPEC.md
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
@@ -221,3 +225,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local dev data (DB + options.json for MEALPLANNER_DEV)
+dev-data/

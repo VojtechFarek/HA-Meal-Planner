@@ -1,0 +1,23 @@
+<section id="order-history" class="rounded-xl border border-stone-200 bg-white p-4" {% if oob %}hx-swap-oob="true"{% endif %}>
+  <h2 class="mb-2 font-medium">Historie objednávek</h2>
+  {% if orders %}
+  <ul class="divide-y divide-stone-100 text-sm">
+    {% for o in orders %}
+    <li class="py-2">
+      <details>
+        <summary class="flex cursor-pointer items-center justify-between gap-2">
+          <span>{{ o.ordered_at.day }}. {{ o.ordered_at.month }}. {{ o.ordered_at.year }} {{ "%02d:%02d"|format(o.ordered_at.hour, o.ordered_at.minute) }}</span>
+          <span class="text-stone-500">{{ o.item_count }} položek</span>
+        </summary>
+        <pre class="mt-2 whitespace-pre-wrap rounded-lg bg-stone-50 p-2 text-xs">{{ o.export_text }}</pre>
+        <button class="btn-ghost mt-1 text-xs text-red-700"
+                hx-post="{{ base }}/shopping/orders/{{ o.id }}/delete" hx-target="#order-history" hx-swap="outerHTML"
+                hx-confirm="Smazat objednávku z historie? Zmizí i upozornění „Objednáno…“.">Smazat</button>
+      </details>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="text-sm text-stone-500">Zatím žádné objednávky. Po zkopírování seznamu klikněte na „Označit jako objednáno“.</p>
+  {% endif %}
+</section>

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Nastavení{% endblock %}
+{% block content %}
+<h1 class="mb-4 text-2xl font-semibold">Nastavení</h1>
+
+<nav class="mb-4 flex flex-wrap gap-2 text-sm" aria-label="Sekce nastavení">
+  <a href="#persons-settings" class="btn-ghost">Osoby</a>
+  <a href="#cooking-settings" class="btn-ghost">Vaření a chutě</a>
+  <a href="#planning-settings" class="btn-ghost">Plánování</a>
+  <a href="#brands-settings" class="btn-ghost">Značky</a>
+  <a href="#staples-settings" class="btn-ghost">Nekupovat</a>
+  <a href="#ai-settings" class="btn-ghost">AI</a>
+</nav>
+
+<div class="space-y-6">
+  {% include "_persons_settings.html" %}
+  {% include "_cooking_settings.html" %}
+  {% include "_planning_settings.html" %}
+  {% include "_brands_settings.html" %}
+  {% include "_staples_settings.html" %}
+
+  <section id="ai-settings" class="rounded-xl border border-stone-200 bg-white p-4">
+    <h2 class="mb-2 font-medium">Umělá inteligence</h2>
+    {% if ai_info %}
+    <p class="text-sm text-stone-700">Používá se <strong>{{ ai_info.provider }}</strong>, model <code class="rounded bg-stone-100 px-1">{{ ai_info.model }}</code>.</p>
+    {% else %}
+    <p class="text-sm text-amber-700">AI vypnuto (chybí API klíč). Klíč nastavíte v konfiguraci doplňku v Home Assistantu.</p>
+    {% endif %}
+  </section>
+</div>
+<p class="mt-6 text-xs text-stone-400">Verze {{ version }}</p>
+{% endblock %}
