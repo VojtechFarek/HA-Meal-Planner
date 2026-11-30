@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from fastapi import APIRouter, Form, Request
 
@@ -19,10 +19,6 @@ from ..services.planner import week_dates, week_start_of
 from ..web import render, toast
 
 router = APIRouter()
-
-
-def _today() -> date:
-    return date.today()
 
 
 @dataclass
@@ -50,11 +46,11 @@ class ShoppingView:
         return self.week_start + timedelta(days=7)
 
 
-def _parse_week(value) -> date:
+def _parse_week(value, today: date) -> date:
     try:
-        return week_start_of(date.fromisoformat(value)) if value else week_start_of(_today())
+        return week_start_of(date.fromisoformat(value)) if value else week_start_of(today)
     except ValueError:
-        return week_start_of(_today())
+        return week_start_of(today)
 
 
 def _parse_days(values: list[str], submitted: bool, week_start: date) -> set[date]:
@@ -70,7 +66,7 @@ def _parse_days(values: list[str], submitted: bool, week_start: date) -> set[dat
     return chosen & all_days
 
 
-def build_view(conn, week_start: date, selected: set[date]) -> ShoppingView:
+def build_view(conn, week_start: date, selected: set[date], now: datetime) -> ShoppingView:
     settings = settings_repo.load(conn)
     persons = persons_repo.list_persons(conn)
     days = week_dates(week_start)
@@ -85,7 +81,6 @@ def build_view(conn, week_start: date, selected: set[date]) -> ShoppingView:
     at_home = orders_repo.in_fridge_keys(conn, week_start)
     for line in lines:
         line.in_fridge = line.key in at_home
-    now = orders_service.now_local()
     orders_service.attach_warnings(
         lines,
         orders_service.recent_items(conn, settings.order_warning_days, now),
@@ -102,9 +97,10 @@ async def _view_from_request(request: Request) -> ShoppingView:
     else:
         form = await request.form()
         week, days, submitted = form.get("week"), form.getlist("days"), "days_submitted" in form
-    week_start = _parse_week(week)
+    clock = request.app.state.clock
+    week_start = _parse_week(week, clock.today())
     with request.app.state.db.connection() as conn:
-        return build_view(conn, week_start, _parse_days(days, submitted, week_start))
+        return build_view(conn, week_start, _parse_days(days, submitted, week_start), clock.now())
 
 
 def _orders(request: Request):
@@ -128,7 +124,7 @@ async def toggle_check(request: Request, key: str = Form(...), in_fridge: str = 
     view = await _view_from_request(request)
     with request.app.state.db.connection() as conn:
         orders_repo.set_in_fridge(conn, view.week_start, key[:200], in_fridge == "1")
-        view = build_view(conn, view.week_start, view.selected)
+        view = build_view(conn, view.week_start, view.selected, request.app.state.clock.now())
     return render(request, "_shopping_list.html", view=view)
 
 
@@ -138,8 +134,9 @@ async def mark_ordered(request: Request):
     if view.to_buy == 0:
         return render(request, "_shopping_list.html", view=view, headers=toast("Není co objednat.", "error"))
     with request.app.state.db.connection() as conn:
-        orders_service.mark_ordered(conn, view.week_start, view.lines, view.export, orders_service.now_local())
-        view = build_view(conn, view.week_start, view.selected)
+        now = request.app.state.clock.now()
+        orders_service.mark_ordered(conn, view.week_start, view.lines, view.export, now)
+        view = build_view(conn, view.week_start, view.selected, now)
     return render(
         request, "_shopping_list.html", view=view, orders=_orders(request), history_oob=True,
         headers=toast("Objednávka uložena do historie."),

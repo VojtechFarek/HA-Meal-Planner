@@ -71,3 +71,28 @@ class IngressMiddleware:
                 scope["raw_path"] = prefix.encode("ascii") + raw_path
 
         await self.app(scope, receive, send)
+
+
+class SyncTriggerMiddleware:
+    """After a successful change (POST/PUT/PATCH/DELETE < 400) ask the Home
+    Assistant sync to push fresh sensors (debounced there)."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http" or scope["method"] not in MUTATING_METHODS:
+            await self.app(scope, receive, send)
+            return
+        status = {"code": 500}
+
+        async def send_wrapper(message) -> None:
+            if message["type"] == "http.response.start":
+                status["code"] = message["status"]
+            await send(message)
+
+        await self.app(scope, receive, send_wrapper)
+        if status["code"] < 400:
+            sync = getattr(scope.get("app").state, "ha_sync", None) if scope.get("app") else None
+            if sync is not None:
+                sync.request_sync()

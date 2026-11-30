@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from contextlib import asynccontextmanager
+from typing import Optional
 
 import httpx
 from fastapi import FastAPI
@@ -15,7 +16,11 @@ from .config import Config, load_config
 from .db import Database, init_db
 from .repositories import recipes as recipes_repo
 from .llm import create_llm_client
-from .middleware import IngressMiddleware
+from .clock import Clock
+from .ha import create_ha_client
+from .ha.client import HAClient
+from .ha.sync import HASync
+from .middleware import IngressMiddleware, SyncTriggerMiddleware
 from .photos import PhotoStore
 from .routes import cookbook, planner, settings, shopping
 from .web import STATIC_DIR
@@ -47,7 +52,8 @@ async def _draft_cleanup_loop(db: Database) -> None:
         await asyncio.sleep(DRAFT_CLEANUP_INTERVAL_S)
 
 
-def create_app(config: Config | None = None) -> FastAPI:
+def create_app(config: Config | None = None, ha_client: Optional[HAClient] = None) -> FastAPI:
+    """`ha_client` overrides the Home Assistant client (tests)."""
     config = config or load_config()
 
     @asynccontextmanager
@@ -65,7 +71,14 @@ def create_app(config: Config | None = None) -> FastAPI:
                     config.dev_mode,
                     f"{llm.provider}/{llm.model}" if llm else "off",
                 )
-                yield
+                client = ha_client or create_ha_client(config, http)
+                app.state.ha_sync = HASync(app.state.db, client, app.state.clock)
+                ha_task = asyncio.create_task(app.state.ha_sync.run_forever())
+                try:
+                    yield
+                finally:
+                    ha_task.cancel()
+                    app.state.ha_sync.cancel()
         finally:
             cleanup.cancel()
 
@@ -79,17 +92,31 @@ def create_app(config: Config | None = None) -> FastAPI:
     )
     app.state.config = config
     app.state.llm = None
+    app.state.ha_sync = None
+    app.state.clock = Clock()
     app.state.photos = PhotoStore(config.data_dir / "photos")
 
     @app.get("/health", include_in_schema=False)
     async def health() -> dict:
         return {"status": "ok", "version": __version__}
 
+    if config.dev_mode:
+        @app.get("/dev/ha-states", include_in_schema=False)
+        async def dev_ha_states() -> dict:
+            """Dev only: what the fake Home Assistant has received."""
+            sync = app.state.ha_sync
+            client = getattr(sync, "client", None)
+            return {
+                "last_error": getattr(sync, "last_error", None),
+                "states": getattr(client, "states", {}),
+            }
+
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
     for module in (planner, cookbook, shopping, settings):
         app.include_router(module.router)
 
-    app.add_middleware(IngressMiddleware, config=config)
+    app.add_middleware(SyncTriggerMiddleware)
+    app.add_middleware(IngressMiddleware, config=config)  # outermost
     return app
 
 

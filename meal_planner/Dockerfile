@@ -3,6 +3,9 @@ FROM ${BUILD_FROM}
 
 WORKDIR /opt/meal_planner
 
+# Time zone database for zoneinfo (HA's time zone drives 'today').
+RUN apk add --no-cache tzdata
+
 # Only packages with musllinux wheels, so nothing compiles on the Pi.
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt

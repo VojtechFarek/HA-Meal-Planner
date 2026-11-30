@@ -26,15 +26,16 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
-def _today() -> date:
-    return date.today()
+def _today(request: Request) -> date:
+    return request.app.state.clock.today()
 
 
-def _week(value: Optional[str]) -> date:
+def _week(request: Request, value: Optional[str]) -> date:
+    today = _today(request)
     try:
-        return planner.week_start_of(date.fromisoformat(value)) if value else planner.week_start_of(_today())
+        return planner.week_start_of(date.fromisoformat(value)) if value else planner.week_start_of(today)
     except ValueError:
-        return planner.week_start_of(_today())
+        return planner.week_start_of(today)
 
 
 def _slot_args(day: str, slot_type: str) -> tuple[date, str]:
@@ -48,15 +49,15 @@ def _slot_args(day: str, slot_type: str) -> tuple[date, str]:
 
 def _week_response(request: Request, week_start: date, *, headers=None, **extra):
     with request.app.state.db.connection() as conn:
-        view = planner.build_week_view(conn, week_start, today=_today())
+        view = planner.build_week_view(conn, week_start, today=_today(request))
     return render(request, "_week.html", headers=headers, view=view, close_modal=True, **extra)
 
 
 @router.get("/")
 def planner_page(request: Request, week: Optional[str] = None):
-    week_start = _week(week)
+    week_start = _week(request, week)
     with request.app.state.db.connection() as conn:
-        view = planner.build_week_view(conn, week_start, today=_today())
+        view = planner.build_week_view(conn, week_start, today=_today(request))
     return render(request, "planner.html", active="planner", view=view)
 
 
@@ -167,7 +168,7 @@ def _decode_queue(raw: str) -> list[tuple[date, str]]:
 
 @router.post("/planner/generate")
 def generate_week(request: Request, week: str = Form(...)):
-    week_start = _week(week)
+    week_start = _week(request, week)
     llm = request.app.state.llm
     with request.app.state.db.connection() as conn:
         state = planner.PlanState.load(conn, week_start, rng=random.Random())
@@ -194,7 +195,7 @@ async def generate_ai_step(
     total: int = Form(0),
 ):
     """One AI slot per request, so the page can show progress between calls."""
-    week_start = _week(week)
+    week_start = _week(request, week)
     pending = _decode_queue(queue)
     try:
         collected = [str(n) for n in json.loads(notes)][:50]
@@ -223,7 +224,7 @@ async def generate_ai_step(
 
 @router.post("/planner/clear-week")
 def clear_week(request: Request, week: str = Form(...)):
-    week_start = _week(week)
+    week_start = _week(request, week)
     with request.app.state.db.connection() as conn:
         for day in planner.week_dates(week_start):
             for slot_type in SLOT_TYPES:

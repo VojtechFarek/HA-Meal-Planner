@@ -14,3 +14,6 @@
 - Snídaně s sebou: v pracovní dny plánovač dává jen snídaně, které jde vzít do práce.
 - Nákup: nákupní seznam na vybrané dny, „Mám doma“, upozornění na nedávno objednané, export pro Rohlik, historie objednávek.
 - Nastavení: osoby, pravidla plánování, oblíbené značky, suroviny, které nekupovat.
+- Home Assistant: senzory s dnešními jídly, přípravou na zítřek a bílkovinami pro každou osobu
+  (aktualizují se po změně, ve 00:01 a každých 10 minut; časové pásmo z Home Assistantu).
+- Dokumentace: instalace, karta „Dnešní jídla“, automatizace na přípravu na zítřek, kontrolní seznam.

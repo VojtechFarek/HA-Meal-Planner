@@ -1,7 +1,13 @@
 # HA-Meal-Planner
 
 Home Assistant add-on repository with **Jídelníček**, a high-protein meal planner,
-cookbook and Rohlik.cz shopping-list exporter for a 2-person household.
+cookbook and Rohlik.cz shopping-list exporter for a 2-person household. The UI is in Czech.
+
+- Weekly plan (breakfast, 2 snacks, lunch, dinner) with per-person protein targets
+- Batch cooking on the household's cooking days, leftovers on the others; portable breakfasts on work days
+- Cookbook with photos; optional AI drafts (OpenAI or Mistral) that you save to grow the cookbook
+- Fridge-aware shopping list, exported as text for Rohlik.cz's AI shopping assistant
+- Home Assistant sensors: today's meals, tomorrow's prep, protein per person
 
 ## Install in Home Assistant
 
@@ -32,7 +38,8 @@ Dev mode (`MEALPLANNER_DEV=1`) stores data in `dev-data/` (gitignored), reads op
 from `dev-data/options.json` or `MEALPLANNER_LLM_PROVIDER` / `MEALPLANNER_LLM_API_KEY` /
 `MEALPLANNER_LLM_MODEL` / `MEALPLANNER_LOG_LEVEL`, and turns off the source-IP check.
 Without an API key, dev mode uses an offline mock AI; set `MEALPLANNER_NO_AI=1` to try
-the no-AI mode instead.
+the no-AI mode instead. Home Assistant is replaced by an in-memory fake; see what it
+received at `/dev/ha-states` (dev mode only).
 
 ### CSS
 
