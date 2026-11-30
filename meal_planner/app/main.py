@@ -72,13 +72,16 @@ def create_app(config: Config | None = None, ha_client: Optional[HAClient] = Non
                     f"{llm.provider}/{llm.model}" if llm else "off",
                 )
                 client = ha_client or create_ha_client(config, http)
-                app.state.ha_sync = HASync(app.state.db, client, app.state.clock)
-                ha_task = asyncio.create_task(app.state.ha_sync.run_forever())
+                ha_task = None
+                if client is not None:  # None: no token, sensors disabled (logged)
+                    app.state.ha_sync = HASync(app.state.db, client, app.state.clock)
+                    ha_task = asyncio.create_task(app.state.ha_sync.run_forever())
                 try:
                     yield
                 finally:
-                    ha_task.cancel()
-                    app.state.ha_sync.cancel()
+                    if ha_task is not None:
+                        ha_task.cancel()
+                        app.state.ha_sync.cancel()
         finally:
             cleanup.cancel()
 
