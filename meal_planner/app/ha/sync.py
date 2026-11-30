@@ -177,6 +177,7 @@ class HASync:
         self._pending: Optional[asyncio.Task] = None
         self._lock = asyncio.Lock()
         self.last_error: Optional[str] = None
+        self._synced_once = False
 
     async def _load_ha_info(self) -> None:
         """Time zone and ingress slug, read once (retried until they succeed)."""
@@ -209,8 +210,11 @@ class HASync:
                 self.last_error = "unexpected error"
                 logger.exception("Home Assistant sync failed")
                 return False
+            first_after_error = self.last_error is not None or not self._synced_once
             self.last_error = None
-            logger.debug("Synced %d sensors to Home Assistant", len(states))
+            self._synced_once = True
+            log = logger.info if first_after_error else logger.debug
+            log("Synced %d sensors to Home Assistant", len(states))
             return True
 
     def request_sync(self) -> None:

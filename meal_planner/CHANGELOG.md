@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- Oprava: senzory se do Home Assistantu neposílaly, protože doplněk nenašel přístupový token
+  (nyní ho čte i z prostředí správce procesů s6). Bez tokenu se senzory vypnou a log to jasně řekne.
+
 ## 0.1.0 (unreleased)
 
 - Kostra doplňku: ingress, záložky Plánovač, Kuchařka, Nákup, Nastavení.
