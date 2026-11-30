@@ -102,8 +102,9 @@ def clear_slot(request: Request, day: str, slot_type: str):
 def leftover_modal(request: Request, day: str, slot_type: str):
     d, st = _slot_args(day, slot_type)
     with request.app.state.db.connection() as conn:
-        max_days = settings_repo.load(conn).leftover_max_days
-        sources = batch.eligible_sources(conn, d, st, max_days)
+        household = settings_repo.load(conn)
+        max_days = household.leftover_max_days
+        sources = batch.eligible_sources(conn, d, st, max_days, household.main_slots)
         leftovers = batch.leftovers_for_confirm(conn, d, st)
     return render(
         request, "_leftover_modal.html",
@@ -115,9 +116,9 @@ def leftover_modal(request: Request, day: str, slot_type: str):
 def link_leftover(request: Request, day: str, slot_type: str, source_slot_id: int = Form(...)):
     d, st = _slot_args(day, slot_type)
     with request.app.state.db.connection() as conn:
-        max_days = settings_repo.load(conn).leftover_max_days
+        household = settings_repo.load(conn)
         try:
-            batch.link_leftover(conn, source_slot_id, d, st, max_days)
+            batch.link_leftover(conn, source_slot_id, d, st, household.leftover_max_days, household.main_slots)
         except ValueError as exc:
             return _week_response(request, planner.week_start_of(d), headers=toast(str(exc), "error"))
     return _week_response(request, planner.week_start_of(d))

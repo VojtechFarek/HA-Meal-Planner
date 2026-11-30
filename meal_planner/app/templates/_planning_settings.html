@@ -17,16 +17,49 @@
     </label>
   </div>
 
-  <fieldset>
-    <legend class="text-sm text-stone-600">Rozdělení denních bílkovin mezi jídla (%, dohromady 100)</legend>
-    <div class="mt-1 grid grid-cols-2 gap-3 sm:grid-cols-5">
-      {% for s in SLOT_TYPES %}
-      <label class="field">{{ SLOT_LABELS_LONG[s]|capitalize }}
-        <input name="share_{{ s }}" type="number" min="0" max="100" step="1" value="{{ (h.slot_protein_share[s] * 100)|round|int }}" class="input">
-      </label>
-      {% endfor %}
+  {% set shares = h.effective_slot_protein_share %}
+  <div>
+    <h3 class="text-sm text-stone-600">Bílkoviny v jednotlivých jídlech (odhad, na osobu)</h3>
+    <p class="mb-2 text-xs text-stone-500">
+      Plánovač vybírá recepty tak, aby každé jídlo dalo zhruba tolik bílkovin a dohromady jste splnili denní cíl.
+      {% if h.slot_protein_share is none %}Rozdělení se nastavuje samo podle stylu večeře.{% endif %}
+    </p>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead><tr class="text-left text-xs text-stone-500">
+          <th class="py-1 pr-3 font-normal">Jídlo</th>
+          {% for p in persons %}<th class="py-1 pr-3 font-normal">{{ p.name }}</th>{% endfor %}
+        </tr></thead>
+        <tbody>
+          {% for slot_type, cells in protein_plan %}
+          <tr class="border-t border-stone-100">
+            <td class="py-1 pr-3">{{ SLOT_LABELS_LONG[slot_type]|capitalize }}</td>
+            {% for name, grams in cells %}<td class="py-1 pr-3">{{ grams|num(0) }} g</td>{% endfor %}
+          </tr>
+          {% endfor %}
+          <tr class="border-t border-stone-200 font-medium">
+            <td class="py-1 pr-3">Za den</td>
+            {% for p in persons %}<td class="py-1 pr-3">{{ p.daily_protein_target_g }} g</td>{% endfor %}
+          </tr>
+        </tbody>
+      </table>
     </div>
-  </fieldset>
+
+    <details class="mt-2" {{ 'open' if h.slot_protein_share is not none }}>
+      <summary class="cursor-pointer text-xs text-stone-500">Pokročilé: rozdělit ručně</summary>
+      <label class="mt-2 flex items-center gap-2 text-sm">
+        <input type="checkbox" name="share_manual" {{ 'checked' if h.slot_protein_share is not none }}>
+        Nastavit vlastní rozdělení (%, dohromady 100). Bez zaškrtnutí se nastaví samo.
+      </label>
+      <div class="mt-1 grid grid-cols-2 gap-3 sm:grid-cols-5">
+        {% for s in SLOT_TYPES %}
+        <label class="field">{{ SLOT_LABELS_LONG[s]|capitalize }}
+          <input name="share_{{ s }}" type="number" min="0" max="100" step="1" value="{{ (shares[s] * 100)|round|int }}" class="input">
+        </label>
+        {% endfor %}
+      </div>
+    </details>
+  </div>
 
   <fieldset>
     <legend class="text-sm text-stone-600">Upozornit „už objednáno“, pokud se objednalo za posledních … dní</legend>

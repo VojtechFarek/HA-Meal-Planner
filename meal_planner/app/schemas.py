@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_vali
 
 # --- Enums --------------------------------------------------------------------
 
-MealType = Literal["breakfast", "main", "snack"]
+MealType = Literal["breakfast", "main", "snack", "light"]  # light: cold/quick dinner
 SlotType = Literal["breakfast", "snack_am", "lunch", "snack_pm", "dinner"]
 Unit = Literal["g", "ml", "ks"]
 IngredientCategory = Literal[
@@ -33,6 +33,16 @@ SLOT_MEAL_TYPE: dict[str, str] = {
     "snack_pm": "snack",
     "dinner": "main",
 }
+
+DinnerStyle = Literal["main", "light"]
+
+
+def slot_meal_type(slot_type: str, dinner_style: str = "main") -> str:
+    """Meal type a slot accepts; dinner follows the household's dinner style."""
+    if slot_type == "dinner" and dinner_style == "light":
+        return "light"
+    return SLOT_MEAL_TYPE[slot_type]
+
 
 FRESH_MEAT_CATEGORY = "maso_ryby"
 
@@ -149,6 +159,14 @@ class Person(BaseModel):
     portion_factor: float = Field(gt=0, le=5)
 
 
+# Light (cold) dinners carry less protein, so lunch carries more.
+LIGHT_DINNER_SLOT_PROTEIN_SHARE: dict[str, float] = {
+    "breakfast": 0.25,
+    "snack_am": 0.10,
+    "lunch": 0.35,
+    "snack_pm": 0.10,
+    "dinner": 0.20,
+}
 DEFAULT_SLOT_PROTEIN_SHARE: dict[str, float] = {
     "breakfast": 0.25,
     "snack_am": 0.10,
@@ -181,9 +199,9 @@ class HouseholdSettings(BaseModel):
     leftover_max_days: int = Field(default=3, ge=1, le=7)
     no_repeat_days: int = Field(default=7, ge=0, le=60)
     new_ai_recipes_per_week: int = Field(default=2, ge=0, le=14)
-    slot_protein_share: dict[SlotType, float] = Field(
-        default_factory=lambda: dict(DEFAULT_SLOT_PROTEIN_SHARE)
-    )
+    # None = automatic: chosen by dinner_style (see effective_slot_protein_share).
+    slot_protein_share: Optional[dict[SlotType, float]] = None
+    dinner_style: DinnerStyle = "main"
     order_warning_days: dict[IngredientCategory, int] = Field(
         default_factory=lambda: dict(DEFAULT_ORDER_WARNING_DAYS)
     )
@@ -222,15 +240,32 @@ class HouseholdSettings(BaseModel):
     @model_validator(mode="after")
     def _check_maps(self) -> "HouseholdSettings":
         share = self.slot_protein_share
-        if set(share) != set(SLOT_TYPES):
-            raise ValueError("slot_protein_share must have a value for every slot")
-        if any(v < 0 or v > 1 for v in share.values()):
-            raise ValueError("slot_protein_share values must be between 0 and 1")
-        if abs(sum(share.values()) - 1.0) > 0.011:
-            raise ValueError("slot_protein_share values must add up to 1")
+        if share is not None:
+            if set(share) != set(SLOT_TYPES):
+                raise ValueError("slot_protein_share must have a value for every slot")
+            if any(v < 0 or v > 1 for v in share.values()):
+                raise ValueError("slot_protein_share values must be between 0 and 1")
+            if abs(sum(share.values()) - 1.0) > 0.011:
+                raise ValueError("slot_protein_share values must add up to 1")
         days = self.order_warning_days
         if set(days) != set(INGREDIENT_CATEGORIES):
             raise ValueError("order_warning_days must have a value for every category")
         if any(v < 0 or v > 365 for v in days.values()):
             raise ValueError("order_warning_days values must be between 0 and 365")
         return self
+
+    @property
+    def effective_slot_protein_share(self) -> dict[str, float]:
+        if self.slot_protein_share is not None:
+            return dict(self.slot_protein_share)
+        if self.dinner_style == "light":
+            return dict(LIGHT_DINNER_SLOT_PROTEIN_SHARE)
+        return dict(DEFAULT_SLOT_PROTEIN_SHARE)
+
+    @property
+    def main_slots(self) -> tuple[str, ...]:
+        """Slots that take main dishes (and therefore batches and leftovers)."""
+        return ("lunch",) if self.dinner_style == "light" else ("lunch", "dinner")
+
+    def meal_type_for(self, slot_type: str) -> str:
+        return slot_meal_type(slot_type, self.dinner_style)

@@ -7,7 +7,12 @@ from typing import Any
 
 from ..schemas import RecipeDraft, RecipeRequest
 
-MEAL_TYPE_CZ = {"breakfast": "snídaně", "main": "hlavní jídlo (oběd/večeře)", "snack": "svačina"}
+MEAL_TYPE_CZ = {
+    "breakfast": "snídaně",
+    "main": "hlavní jídlo (oběd/večeře)",
+    "snack": "svačina",
+    "light": "lehká večeře: studená nebo rychlá, bez vaření nebo do 15 minut (sendvič, vejce na chlebu, wrap, salát)",
+}
 MAIN_PROTEIN_CZ = {
     "kure": "kuřecí",
     "kruta": "krůtí",

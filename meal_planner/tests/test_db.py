@@ -32,7 +32,7 @@ def _counts(conn):
 def test_fresh_db_is_seeded(database):
     with database.connection() as conn:
         counts = _counts(conn)
-        assert counts["recipes"] == 16
+        assert counts["recipes"] == 21
         assert counts["persons"] == 2
         assert counts["recipe_ingredients"] > 14
         assert set(staples_repo.list_staples(conn)) == SEED_STAPLES
@@ -41,7 +41,7 @@ def test_fresh_db_is_seeded(database):
             ("Osoba 1", 160, 1.2),
             ("Osoba 2", 110, 0.8),
         ]
-        assert db_module.current_version(conn) == 2
+        assert db_module.current_version(conn) == 3
         statuses = {r[0] for r in conn.execute("SELECT DISTINCT status || '/' || source FROM recipes")}
         assert statuses == {"saved/seed"}
 
@@ -55,7 +55,7 @@ def test_rerun_does_not_duplicate(tmp_path):
     init_db(path)
     with sqlite3.connect(path) as conn:
         assert _counts(conn) == before
-        assert conn.execute("SELECT COUNT(*) FROM schema_version").fetchone()[0] == 2
+        assert conn.execute("SELECT COUNT(*) FROM schema_version").fetchone()[0] == 3
 
 
 def test_no_seed_when_recipes_exist(tmp_path):
@@ -113,8 +113,9 @@ SEEDS = load_seed_recipes()
 
 
 def test_seed_counts_per_meal_type():
-    by_type = {t: [r for r in SEEDS if r.meal_type == t] for t in ("breakfast", "snack", "main")}
-    assert (len(by_type["breakfast"]), len(by_type["snack"]), len(by_type["main"])) == (5, 3, 8)
+    by_type = {t: [r for r in SEEDS if r.meal_type == t] for t in ("breakfast", "snack", "main", "light")}
+    assert [len(by_type[t]) for t in ("breakfast", "snack", "main", "light")] == [5, 3, 8, 5]
+    assert not any(r.is_fresh_meat_fish for r in by_type["light"])  # no cooking, no fridge budget
     assert sum(r.portable for r in by_type["breakfast"]) >= 3
 
 
@@ -150,11 +151,14 @@ def test_seeds_meet_default_slot_protein_rule():
         Person(id=1, name="Osoba 1", daily_protein_target_g=160, portion_factor=1.2),
         Person(id=2, name="Osoba 2", daily_protein_target_g=110, portion_factor=0.8),
     ]
-    shares = HouseholdSettings().slot_protein_share
-    for slot_type, meal_type in SLOT_MEAL_TYPE.items():
-        need = 0.85 * slot_reference_target(persons, shares, slot_type)
-        for recipe in (r for r in SEEDS if r.meal_type == meal_type):
-            assert recipe.protein_per_serving_g >= need, (slot_type, recipe.title)
+    for style in ("main", "light"):
+        household = HouseholdSettings(dinner_style=style)
+        shares = household.effective_slot_protein_share
+        for slot_type in SLOT_MEAL_TYPE:
+            meal_type = household.meal_type_for(slot_type)
+            need = 0.85 * slot_reference_target(persons, shares, slot_type)
+            for recipe in (r for r in SEEDS if r.meal_type == meal_type):
+                assert recipe.protein_per_serving_g >= need, (style, slot_type, recipe.title)
 
 
 def test_settings_defaults_when_empty(database):

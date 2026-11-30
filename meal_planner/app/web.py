@@ -26,7 +26,7 @@ TABS = (
     ("settings", "Nastavení", "/settings"),
 )
 
-MEAL_TYPE_LABELS = {"breakfast": "Snídaně", "main": "Hlavní jídlo", "snack": "Svačina"}
+MEAL_TYPE_LABELS = {"breakfast": "Snídaně", "main": "Hlavní jídlo", "snack": "Svačina", "light": "Lehká večeře"}
 SLOT_LABELS = {
     "breakfast": "Snídaně",
     "snack_am": "Svačina",

@@ -24,10 +24,11 @@ from ..repositories import recipes as recipes_repo
 from ..repositories import settings as settings_repo
 from ..repositories import slots as slots_repo
 from ..repositories.slots import Slot
-from ..schemas import SLOT_MEAL_TYPE, SLOT_TYPES, HouseholdSettings, Person, Recipe, RecipeRequest
+from ..schemas import SLOT_TYPES, HouseholdSettings, Person, Recipe, RecipeRequest
 from . import nutrition
 from .batch import leftover_violations, slot_order
 
+# Slots that can hold a main dish at all (dinner only with dinner_style "main").
 MAIN_SLOTS = ("lunch", "dinner")
 PROTEIN_TOLERANCE = 0.85
 
@@ -74,7 +75,7 @@ class PlanState:
         saved = recipes_repo.list_recipes(conn, status="saved")
         recipes = {r.id: r for r in saved}
         recipes.update(recipes_repo.get_many(conn, (s.recipe_id for s in loaded if s.recipe_id not in recipes)))
-        candidates: dict[str, list[Recipe]] = {"breakfast": [], "snack": [], "main": []}
+        candidates: dict[str, list[Recipe]] = {"breakfast": [], "snack": [], "main": [], "light": []}
         for recipe in saved:
             candidates[recipe.meal_type].append(recipe)
         return cls(
@@ -108,7 +109,9 @@ class PlanState:
         return s.portable_breakfast_on_work_days and day.weekday() in s.work_days
 
     def reference_target(self, slot_type: str) -> float:
-        return nutrition.slot_reference_target(self.persons, self.settings.slot_protein_share, slot_type)
+        return nutrition.slot_reference_target(
+            self.persons, self.settings.effective_slot_protein_share, slot_type
+        )
 
     def fresh_meat_count(self, week_start: date, exclude: Optional[tuple[date, str]] = None) -> int:
         """Fresh meat/fish cooks in the Mon-Sun week. Leftovers don't count, so a
@@ -145,8 +148,8 @@ class PlanState:
 def violations(state: PlanState, day: date, slot_type: str, recipe: Recipe) -> list[str]:
     """Hard-rule violations (Czech), empty if the recipe may go in this slot."""
     problems = []
-    is_main = slot_type in MAIN_SLOTS
-    if recipe.meal_type != SLOT_MEAL_TYPE[slot_type]:
+    is_main = slot_type in state.settings.main_slots
+    if recipe.meal_type != state.settings.meal_type_for(slot_type):
         problems.append("Nehodí se do tohoto políčka.")
     if is_main and state.settings.no_repeat_days > 0:
         window = state.settings.no_repeat_days
@@ -182,7 +185,8 @@ def score(state: PlanState, day: date, slot_type: str, recipe: Recipe) -> float:
     value = 0.0
     yesterday = day - timedelta(days=1)
 
-    if slot_type in MAIN_SLOTS:
+    main_slots = state.settings.main_slots
+    if slot_type in main_slots:
         prev = state.previous_main(day, slot_type)
         if prev and prev.main_protein == recipe.main_protein:
             value -= PENALTY_SAME_PROTEIN_PREVIOUS_MAIN
@@ -192,8 +196,8 @@ def score(state: PlanState, day: date, slot_type: str, recipe: Recipe) -> float:
     if same_type_yesterday and same_type_yesterday.main_protein == recipe.main_protein:
         value -= PENALTY_SAME_PROTEIN_YESTERDAY
 
-    if slot_type not in MAIN_SLOTS:
-        # Breakfasts and snacks may repeat, but variety is still nicer.
+    if slot_type not in main_slots:
+        # Breakfasts, snacks and light dinners may repeat, but variety is still nicer.
         for other_type in SLOT_TYPES:
             if other_type != slot_type:
                 other = state.recipe_at(day, other_type)
@@ -239,7 +243,7 @@ class Candidate:
 def rank_candidates(state: PlanState, day: date, slot_type: str) -> list[Candidate]:
     """All saved recipes of the slot's meal type: rule-abiding first, then by score."""
     ranked = []
-    for recipe in state.candidates[SLOT_MEAL_TYPE[slot_type]]:
+    for recipe in state.candidates.get(state.settings.meal_type_for(slot_type), []):
         ranked.append(
             Candidate(
                 recipe=recipe,
@@ -273,7 +277,7 @@ def leftover_source_for(state: PlanState, day: date, slot_type: str) -> Optional
         if slot.is_leftover or slot.slot_type not in MAIN_SLOTS:
             continue
         recipe = state.recipes.get(slot.recipe_id)
-        if leftover_violations(slot, recipe, day, slot_type, max_days):
+        if leftover_violations(slot, recipe, day, slot_type, max_days, state.settings.main_slots):
             continue
         if state.leftover_count(slot.id) >= capacity:
             continue
@@ -343,19 +347,20 @@ def generate(state: PlanState, week_start: date, *, ai_enabled: bool) -> Generat
     recipe can fill.
     """
     result = GenerateResult()
+    main_slots = state.settings.main_slots
     empty = [(d, t) for d in week_dates(week_start) for t in SLOT_TYPES if (d, t) not in state.slots]
 
     quota_slots: set[tuple[date, str]] = set()
     if ai_enabled:
         quota = max(0, state.settings.new_ai_recipes_per_week - ai_used_this_week(state, week_start))
-        cooking_mains = [k for k in empty if k[1] in MAIN_SLOTS and state.is_cooking_day(k[0])]
+        cooking_mains = [k for k in empty if k[1] in main_slots and state.is_cooking_day(k[0])]
         quota_slots = set(state.rng.sample(cooking_mains, min(quota, len(cooking_mains))))
 
     for day, slot_type in empty:
         if (day, slot_type) in quota_slots:
             result.ai_queue.append((day, slot_type))
             continue
-        if slot_type in MAIN_SLOTS and not state.is_cooking_day(day):
+        if slot_type in main_slots and not state.is_cooking_day(day):
             source = leftover_source_for(state, day, slot_type)
             if source is not None:
                 recipe = state.recipes[source.recipe_id]
@@ -369,7 +374,7 @@ def generate(state: PlanState, week_start: date, *, ai_enabled: bool) -> Generat
             result.placed.append(Placement(day, slot_type, best.recipe.id, temp_id))
             continue
         # Nothing may be cooked here (e.g. fridge budget used up): eat leftovers if any.
-        source = leftover_source_for(state, day, slot_type) if slot_type in MAIN_SLOTS else None
+        source = leftover_source_for(state, day, slot_type) if slot_type in main_slots else None
         if source is not None:
             recipe = state.recipes[source.recipe_id]
             temp_id = state.place(day, slot_type, recipe, source_id=source.id)
@@ -395,7 +400,7 @@ def build_ai_request(
     state: PlanState, day: date, slot_type: str, hint: str = "", avoid_titles: Sequence[str] = ()
 ) -> RecipeRequest:
     week_start = week_start_of(day)
-    is_main = slot_type in MAIN_SLOTS
+    is_main = slot_type in state.settings.main_slots
     avoid = []
     if is_main:
         for neighbour in (state.previous_main(day, slot_type), state.next_main(day, slot_type)):
@@ -407,7 +412,7 @@ def build_ai_request(
     )
     cooking = state.is_cooking_day(day)
     return RecipeRequest(
-        meal_type=SLOT_MEAL_TYPE[slot_type],
+        meal_type=state.settings.meal_type_for(slot_type),
         protein_target_g=max(1.0, round(state.reference_target(slot_type), 1)),
         avoid_main_proteins=avoid,
         fresh_meat_allowed=fresh_allowed,
@@ -431,6 +436,7 @@ class SlotView:
     recipe: Optional[Recipe]
     protein_by_person: list[tuple[str, float]]
     source: Optional[Slot] = None  # when this is a leftover
+    is_main: bool = False  # takes a main dish (and can get leftovers)
     leftovers: list[Slot] = field(default_factory=list)  # when this is a source
 
     @property
@@ -500,6 +506,7 @@ def build_week_view(conn: sqlite3.Connection, week_start: date, today: date) -> 
                         (p.name, nutrition.protein_for_person(recipe.protein_per_serving_g, p)) for p in state.persons
                     ] if recipe else [],
                     source=source,
+                    is_main=slot_type in state.settings.main_slots,
                     leftovers=sorted(
                         leftovers_by_source.get(slot.id, []) if slot else [],
                         key=lambda s: slot_order(s.date, s.slot_type),

@@ -72,8 +72,13 @@ def cookbook_list(request: Request):
 
 def _protein_target(conn, meal_type: str) -> float:
     persons = persons_repo.list_persons(conn)
-    shares = settings_repo.load(conn).slot_protein_share
-    slot_types = {"breakfast": ["breakfast"], "snack": ["snack_am", "snack_pm"], "main": ["lunch", "dinner"]}
+    shares = settings_repo.load(conn).effective_slot_protein_share
+    slot_types = {
+        "breakfast": ["breakfast"],
+        "snack": ["snack_am", "snack_pm"],
+        "main": ["lunch", "dinner"],
+        "light": ["dinner"],
+    }
     return max(nutrition.slot_reference_target(persons, shares, st) for st in slot_types[meal_type])
 
 
