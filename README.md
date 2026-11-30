@@ -1,2 +1,53 @@
 # HA-Meal-Planner
-Meal Planner for Home Assistant - Recipes, Cookbook, Shopping List Exports
+
+Home Assistant add-on repository with **Jídelníček**, a high-protein meal planner,
+cookbook and Rohlik.cz shopping-list exporter for a 2-person household.
+
+## Install in Home Assistant
+
+Add this repository URL in **Settings → Add-ons → Add-on Store → ⋮ → Repositories**:
+
+```
+https://github.com/VojtechFarek/HA-Meal-Planner
+```
+
+Then install **Jídelníček**. See [meal_planner/DOCS.md](meal_planner/DOCS.md).
+
+## Development
+
+Requires Python 3.12.
+
+```sh
+python -m venv .venv
+.venv/bin/pip install -r meal_planner/requirements-dev.txt   # Windows: .venv\Scripts\pip
+
+cd meal_planner
+MEALPLANNER_DEV=1 MEALPLANNER_DEV_INGRESS=/fake-ingress ../.venv/bin/uvicorn app.main:app --reload --port 8099
+# open http://localhost:8099/fake-ingress/
+
+../.venv/bin/python -m pytest
+```
+
+Dev mode (`MEALPLANNER_DEV=1`) stores data in `dev-data/` (gitignored), reads options
+from `dev-data/options.json` or `MEALPLANNER_LLM_PROVIDER` / `MEALPLANNER_LLM_API_KEY` /
+`MEALPLANNER_LLM_MODEL` / `MEALPLANNER_LOG_LEVEL`, and turns off the source-IP check.
+
+### CSS
+
+`meal_planner/app/static/app.css` is compiled Tailwind v4 and is committed, so the
+Docker build needs no Node. After changing templates, rebuild it from the repo root
+with the [Tailwind standalone CLI](https://github.com/tailwindlabs/tailwindcss/releases):
+
+```sh
+tailwindcss -i tailwind/input.css -o meal_planner/app/static/app.css --minify
+```
+
+### Docker (local build)
+
+```sh
+docker build --build-arg BUILD_FROM=ghcr.io/home-assistant/amd64-base-python:3.12-alpine3.24-2026.10.3 -t meal_planner meal_planner
+```
+
+## License
+
+See [LICENSE](LICENSE).

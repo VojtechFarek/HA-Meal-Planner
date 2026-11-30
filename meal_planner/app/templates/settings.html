@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Nastavení{% endblock %}
+{% block content %}
+<h1 class="mb-4 text-2xl font-semibold">Nastavení</h1>
+
+<section class="mb-6 rounded-xl border border-stone-200 bg-white p-4">
+  <h2 class="mb-2 font-medium">Umělá inteligence</h2>
+  {% if ai_info %}
+  <p class="text-sm text-stone-700">Používá se <strong>{{ ai_info.provider }}</strong>, model <code class="rounded bg-stone-100 px-1">{{ ai_info.model }}</code>.</p>
+  {% else %}
+  <p class="text-sm text-amber-700">AI vypnuto (chybí API klíč). Klíč nastavíte v konfiguraci doplňku.</p>
+  {% endif %}
+</section>
+
+{% with message="Osoby, cíle bílkovin, oblíbené značky a další předvolby budou tady." %}{% include "_placeholder.html" %}{% endwith %}
+<p class="mt-6 text-xs text-stone-400">Verze {{ version }}</p>
+{% endblock %}

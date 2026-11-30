@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Kuchařka{% endblock %}
+{% block content %}
+<h1 class="mb-4 text-2xl font-semibold">Kuchařka</h1>
+{% with message="Recepty budou tady." %}{% include "_placeholder.html" %}{% endwith %}
+{% endblock %}

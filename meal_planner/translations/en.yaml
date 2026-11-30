@@ -1,0 +1,13 @@
+configuration:
+  llm_provider:
+    name: AI provider
+    description: Which LLM API is used to draft new recipes (OpenAI or Mistral).
+  llm_api_key:
+    name: AI API key
+    description: API key for the selected provider. Leave empty to run without AI; the planner then uses only your cookbook.
+  llm_model:
+    name: AI model
+    description: Optional model name. Empty means the provider default (gpt-4o-mini for OpenAI, mistral-small-latest for Mistral).
+  log_level:
+    name: Log level
+    description: Amount of detail in the add-on log.

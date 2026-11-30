@@ -1,0 +1,7 @@
+/* Dev only. Build the committed CSS from the repo root:
+ *   tailwindcss -i tailwind/input.css -o meal_planner/app/static/app.css --minify
+ * (Tailwind v4 standalone CLI, no Node needed.)
+ */
+@import "tailwindcss" source(none);
+@source "../meal_planner/app/templates";
+@source "../meal_planner/app/static/app.js";

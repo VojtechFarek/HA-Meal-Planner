@@ -1,0 +1,73 @@
+"""Pure ASGI middleware for HA ingress: source IP, CSRF and the URL prefix."""
+
+from __future__ import annotations
+
+from starlette.responses import PlainTextResponse
+from starlette.types import ASGIApp, Receive, Scope, Send
+
+from .config import INGRESS_PATH_RE, INGRESS_PROXY_IP, Config
+
+MUTATING_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
+
+
+def _header(scope: Scope, name: bytes) -> str | None:
+    for key, value in scope.get("headers", []):
+        if key == name:
+            return value.decode("latin-1")
+    return None
+
+
+class IngressMiddleware:
+    """Order of checks: source IP, CSRF, then ingress prefix -> ``root_path``.
+
+    * Outside dev mode only the ingress proxy may connect (403 otherwise).
+    * POST/PUT/PATCH/DELETE must carry ``HX-Request`` (HTMX adds it; a
+      cross-site form post cannot), otherwise 403.
+    * ``X-Ingress-Path`` becomes ``scope["root_path"]``; templates build every
+      URL from it via the ``base`` variable. In dev mode a fake prefix can be
+      configured (``MEALPLANNER_DEV_INGRESS``); pages then work both with and
+      without the prefix in the browser URL.
+    """
+
+    def __init__(self, app: ASGIApp, config: Config) -> None:
+        self.app = app
+        self.config = config
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] not in ("http", "websocket"):
+            await self.app(scope, receive, send)
+            return
+
+        if not self.config.dev_mode:
+            client = scope.get("client")
+            if not client or client[0] != INGRESS_PROXY_IP:
+                await PlainTextResponse("Forbidden", status_code=403)(scope, receive, send)
+                return
+
+        if scope["type"] == "http" and scope["method"] in MUTATING_METHODS:
+            if (_header(scope, b"hx-request") or "").lower() != "true":
+                await PlainTextResponse("Forbidden", status_code=403)(scope, receive, send)
+                return
+
+        prefix = _header(scope, b"x-ingress-path")
+        if prefix is not None:
+            prefix = prefix.rstrip("/")
+            if prefix and not INGRESS_PATH_RE.match(prefix):
+                await PlainTextResponse("Bad ingress path", status_code=400)(scope, receive, send)
+                return
+        elif self.config.dev_mode and self.config.dev_ingress:
+            prefix = self.config.dev_ingress
+
+        if prefix:
+            # Per the ASGI spec (and Starlette's routing), ``path`` includes
+            # ``root_path``. The real ingress proxy strips the prefix, so add it
+            # back; dev requests may already carry it.
+            scope = dict(scope)
+            scope["root_path"] = prefix
+            path = scope["path"]
+            if not (path == prefix or path.startswith(prefix + "/")):
+                raw_path = scope.get("raw_path") or path.encode("utf-8")
+                scope["path"] = prefix + path
+                scope["raw_path"] = prefix.encode("ascii") + raw_path
+
+        await self.app(scope, receive, send)
