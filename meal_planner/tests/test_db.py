@@ -32,7 +32,7 @@ def _counts(conn):
 def test_fresh_db_is_seeded(database):
     with database.connection() as conn:
         counts = _counts(conn)
-        assert counts["recipes"] == 14
+        assert counts["recipes"] == 16
         assert counts["persons"] == 2
         assert counts["recipe_ingredients"] > 14
         assert set(staples_repo.list_staples(conn)) == SEED_STAPLES
@@ -41,7 +41,7 @@ def test_fresh_db_is_seeded(database):
             ("Osoba 1", 160, 1.2),
             ("Osoba 2", 110, 0.8),
         ]
-        assert db_module.current_version(conn) == 1
+        assert db_module.current_version(conn) == 2
         statuses = {r[0] for r in conn.execute("SELECT DISTINCT status || '/' || source FROM recipes")}
         assert statuses == {"saved/seed"}
 
@@ -55,7 +55,7 @@ def test_rerun_does_not_duplicate(tmp_path):
     init_db(path)
     with sqlite3.connect(path) as conn:
         assert _counts(conn) == before
-        assert conn.execute("SELECT COUNT(*) FROM schema_version").fetchone()[0] == 1
+        assert conn.execute("SELECT COUNT(*) FROM schema_version").fetchone()[0] == 2
 
 
 def test_no_seed_when_recipes_exist(tmp_path):
@@ -114,7 +114,8 @@ SEEDS = load_seed_recipes()
 
 def test_seed_counts_per_meal_type():
     by_type = {t: [r for r in SEEDS if r.meal_type == t] for t in ("breakfast", "snack", "main")}
-    assert (len(by_type["breakfast"]), len(by_type["snack"]), len(by_type["main"])) == (3, 3, 8)
+    assert (len(by_type["breakfast"]), len(by_type["snack"]), len(by_type["main"])) == (5, 3, 8)
+    assert sum(r.portable for r in by_type["breakfast"]) >= 3
 
 
 def test_seed_mains_rules():

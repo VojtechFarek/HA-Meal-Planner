@@ -103,6 +103,10 @@ class PlanState:
         days = self.settings.cooking_days
         return not days or day.weekday() in days
 
+    def needs_portable_breakfast(self, day: date) -> bool:
+        s = self.settings
+        return s.portable_breakfast_on_work_days and day.weekday() in s.work_days
+
     def reference_target(self, slot_type: str) -> float:
         return nutrition.slot_reference_target(self.persons, self.settings.slot_protein_share, slot_type)
 
@@ -168,6 +172,8 @@ def violations(state: PlanState, day: date, slot_type: str, recipe: Recipe) -> l
     disliked = disliked_in(recipe, state.settings.disliked_ingredients)
     if disliked:
         problems.append(f"Obsahuje neoblíbené ({', '.join(disliked)}).")
+    if slot_type == "breakfast" and not recipe.portable and state.needs_portable_breakfast(day):
+        problems.append("Nedá se vzít s sebou do práce.")
     return problems
 
 
@@ -407,6 +413,7 @@ def build_ai_request(
         fresh_meat_allowed=fresh_allowed,
         max_total_time_mins=None if (cooking or not is_main) else state.settings.quick_meal_max_mins,
         batch_friendly=is_main and cooking and bool(state.settings.cooking_days),
+        portable=slot_type == "breakfast" and state.needs_portable_breakfast(day),
         food_style=state.settings.food_style,
         disliked_ingredients=list(state.settings.disliked_ingredients),
         hint=hint[:300],

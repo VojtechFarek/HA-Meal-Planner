@@ -23,6 +23,8 @@ PAGES = [
     "/planner/slot/2026-06-01/lunch/swap",
     "/planner/slot/2026-06-02/dinner/leftover",
     "/shopping",
+    "/shopping?week=2026-06-01",
+    "/shopping/list?week=2026-06-01",
     "/settings",
 ]
 URL_ATTRS = {"href", "src", "action", "hx-get", "hx-post", "hx-put", "hx-patch", "hx-delete"}
@@ -43,7 +45,8 @@ class _UrlCollector(HTMLParser):
 def collect_urls(html: str) -> list[tuple[str, str, str]]:
     parser = _UrlCollector()
     parser.feed(html)
-    return parser.urls
+    # In-page anchors (#section) never reach the server.
+    return [u for u in parser.urls if not u[2].startswith("#")]
 
 
 @pytest.mark.parametrize("page", PAGES)

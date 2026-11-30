@@ -63,6 +63,19 @@ def leftovers_of(conn: sqlite3.Connection, source_slot_id: int) -> list[Slot]:
     return [_slot(row) for row in rows]
 
 
+def leftover_counts(conn: sqlite3.Connection, source_ids: list[int]) -> dict[int, int]:
+    """source slot id -> number of leftover slots linked to it (in any week)."""
+    if not source_ids:
+        return {}
+    marks = ", ".join("?" for _ in source_ids)
+    rows = conn.execute(
+        f"SELECT batch_source_slot_id, COUNT(*) FROM meal_slots "
+        f"WHERE batch_source_slot_id IN ({marks}) GROUP BY batch_source_slot_id",
+        list(source_ids),
+    )
+    return {r[0]: r[1] for r in rows}
+
+
 def using_recipe(conn: sqlite3.Connection, recipe_id: int) -> list[Slot]:
     rows = conn.execute(
         f"SELECT {_COLUMNS} FROM meal_slots WHERE recipe_id = ? ORDER BY date", (recipe_id,)

@@ -111,6 +111,59 @@
     if (action === "down" && rowEl.nextElementSibling) rowEl.parentNode.insertBefore(rowEl.nextElementSibling, rowEl);
   });
 
+  // --- Copy for Rohlik -------------------------------------------------------------
+  // HA is often served over plain HTTP (and the panel lives in an iframe), where
+  // navigator.clipboard is missing or blocked. Fall back to execCommand, then to
+  // a visible, pre-selected textarea for manual copying.
+  function copyWithExecCommand(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "0";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+    ta.remove();
+    return ok;
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).catch(function () {
+        if (!copyWithExecCommand(text)) throw new Error("copy failed");
+      });
+    }
+    return copyWithExecCommand(text) ? Promise.resolve() : Promise.reject(new Error("copy failed"));
+  }
+
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-copy]");
+    if (!btn) return;
+    var source = document.getElementById(btn.getAttribute("data-copy"));
+    if (!source) return;
+    var text = source.value;
+    var markOrdered = document.getElementById("mark-ordered");
+    var fallback = document.getElementById("copy-fallback");
+    copyText(text).then(function () {
+      if (fallback) fallback.classList.add("hidden");
+      toast("Zkopírováno. Vložte to do AI asistenta na Rohlik.cz.");
+    }).catch(function () {
+      if (fallback) {
+        fallback.classList.remove("hidden");
+        var area = fallback.querySelector("textarea");
+        if (area) { area.focus(); area.select(); }
+      }
+      toast("Automatické kopírování nejde, zkopírujte text ručně.", "error");
+    }).then(function () {
+      if (markOrdered) markOrdered.classList.remove("hidden");
+    });
+  });
+
   // --- Recipe photo upload: shrink in the browser, then POST ------------------------
   var PHOTO_MAX_PX = 1280;
 

@@ -21,6 +21,7 @@
           <span class="mt-2 flex flex-wrap gap-1">
             {% if r.status == "draft" %}<span class="badge bg-violet-100 text-violet-800">Koncept AI</span>{% endif %}
             {% if r.batch_friendly %}<span class="badge bg-sky-100 text-sky-800">Do zásoby</span>{% endif %}
+            {% if r.portable %}<span class="badge bg-teal-100 text-teal-800">S sebou</span>{% endif %}
             {% if r.is_fresh_meat_fish %}<span class="badge bg-rose-100 text-rose-800">Čerstvé maso</span>{% endif %}
             {% if r.rating %}<span class="badge bg-amber-50 text-amber-800">{{ r.rating }}/5</span>{% endif %}
           </span>

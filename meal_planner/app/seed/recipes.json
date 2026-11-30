@@ -46,7 +46,8 @@
         "unit": "g",
         "category": "zelenina_ovoce"
       }
-    ]
+    ],
+    "portable": false
   },
   {
     "title": "Tvarohová miska s borůvkami a ořechy",
@@ -60,10 +61,10 @@
     "tags": [
       "rychlé",
       "na sladko",
-      "bez vaření"
+      "do krabičky"
     ],
     "batch_friendly": false,
-    "instructions": "1. Tvaroh vyšlehejte s medem a trochou mléka do hladka.\n2. Rozdělte do dvou misek.\n3. Navrch dejte vločky, rozmražené borůvky a nasekané ořechy.",
+    "instructions": "1. Tvaroh vyšlehejte s medem a trochou mléka do hladka.\n2. Rozdělte do dvou krabiček nebo misek.\n3. Navrch dejte vločky, rozmražené borůvky a nasekané ořechy. Do práce zavřete víčkem a dejte do lednice.",
     "advance_prep": [
       {
         "action": "Přendat mražené borůvky do lednice",
@@ -101,7 +102,8 @@
         "unit": "g",
         "category": "trvanlive"
       }
-    ]
+    ],
+    "portable": true
   },
   {
     "title": "Tvarohové lívance s jahodami",
@@ -162,6 +164,120 @@
         "unit": "ml",
         "category": "trvanlive"
       }
+    ],
+    "portable": false
+  },
+  {
+    "title": "Overnight oats se skyrem a jahodami",
+    "meal_type": "breakfast",
+    "servings": 2,
+    "prep_time_mins": 10,
+    "cook_time_mins": 0,
+    "protein_per_serving_g": 34,
+    "calories_per_serving": 495,
+    "main_protein": "mlecne",
+    "tags": [
+      "na sladko",
+      "bez vaření",
+      "do sklenice"
+    ],
+    "batch_friendly": false,
+    "portable": true,
+    "instructions": "1. Večer smíchejte vločky s mlékem a rozdělte do dvou sklenic s víčkem.\n2. Do každé vmíchejte polovinu skyru a dejte přes noc do lednice.\n3. Ráno navrch přidejte nakrájené jahody a lžíci arašídového másla a vezměte s sebou.",
+    "advance_prep": [
+      {
+        "action": "Zalít ovesné vločky mlékem a dát přes noc do lednice",
+        "hours_before": 8
+      }
+    ],
+    "ingredients": [
+      {
+        "name": "Ovesné vločky",
+        "quantity": 100,
+        "unit": "g",
+        "category": "trvanlive"
+      },
+      {
+        "name": "Mléko polotučné",
+        "quantity": 400,
+        "unit": "ml",
+        "category": "mlecne_vejce"
+      },
+      {
+        "name": "Skyr bílý",
+        "quantity": 300,
+        "unit": "g",
+        "category": "mlecne_vejce"
+      },
+      {
+        "name": "Jahody",
+        "quantity": 200,
+        "unit": "g",
+        "category": "zelenina_ovoce"
+      },
+      {
+        "name": "Arašídové máslo",
+        "quantity": 30,
+        "unit": "g",
+        "category": "trvanlive"
+      }
+    ]
+  },
+  {
+    "title": "Celozrnný sendvič s vejcem a sýrem",
+    "meal_type": "breakfast",
+    "servings": 2,
+    "prep_time_mins": 10,
+    "cook_time_mins": 10,
+    "protein_per_serving_g": 33,
+    "calories_per_serving": 480,
+    "main_protein": "vejce",
+    "tags": [
+      "slané",
+      "sendvič",
+      "do krabičky"
+    ],
+    "batch_friendly": false,
+    "portable": true,
+    "instructions": "1. Vejce uvařte natvrdo (10 minut), zchlaďte a nakrájejte na plátky.\n2. Chléb potřete jogurtem, osolte a opepřete.\n3. Obložte plátky sýra, vejcem, rajčetem a salátem a přiklopte druhým plátkem.\n4. Zabalte do papíru nebo krabičky.",
+    "advance_prep": [],
+    "ingredients": [
+      {
+        "name": "Vejce",
+        "quantity": 4,
+        "unit": "ks",
+        "category": "mlecne_vejce"
+      },
+      {
+        "name": "Eidam 30 %",
+        "quantity": 80,
+        "unit": "g",
+        "category": "mlecne_vejce"
+      },
+      {
+        "name": "Celozrnný chléb",
+        "quantity": 160,
+        "unit": "g",
+        "category": "pecivo"
+      },
+      {
+        "name": "Řecký jogurt bílý 0 %",
+        "quantity": 50,
+        "unit": "g",
+        "category": "mlecne_vejce"
+      },
+      {
+        "name": "Rajče",
+        "quantity": 1,
+        "unit": "ks",
+        "category": "zelenina_ovoce"
+      },
+      {
+        "name": "Ledový salát",
+        "quantity": 1,
+        "unit": "ks",
+        "category": "zelenina_ovoce"
+      }
     ]
   },
   {
@@ -206,7 +322,8 @@
         "unit": "g",
         "category": "zelenina_ovoce"
       }
-    ]
+    ],
+    "portable": true
   },
   {
     "title": "Řecký jogurt s müsli a banánem",
@@ -244,7 +361,8 @@
         "unit": "ks",
         "category": "zelenina_ovoce"
       }
-    ]
+    ],
+    "portable": true
   },
   {
     "title": "Tuňáková pomazánka s vejcem a okurkou",
@@ -287,7 +405,8 @@
         "unit": "ks",
         "category": "zelenina_ovoce"
       }
-    ]
+    ],
+    "portable": true
   },
   {
     "title": "Kuřecí tortilly se zeleninou a jogurtovým dipem",
@@ -354,7 +473,8 @@
         "unit": "g",
         "category": "trvanlive"
       }
-    ]
+    ],
+    "portable": false
   },
   {
     "title": "Club sandwich s krůtím masem",
@@ -421,7 +541,8 @@
         "unit": "g",
         "category": "trvanlive"
       }
-    ]
+    ],
+    "portable": false
   },
   {
     "title": "Hovězí chilli con carne",
@@ -494,7 +615,8 @@
         "unit": "ml",
         "category": "trvanlive"
       }
-    ]
+    ],
+    "portable": false
   },
   {
     "title": "Kuře na paprice s těstovinami",
@@ -556,7 +678,8 @@
         "unit": "ml",
         "category": "trvanlive"
       }
-    ]
+    ],
+    "portable": false
   },
   {
     "title": "Vepřové nudličky na čínský způsob s rýží",
@@ -623,7 +746,8 @@
         "unit": "ml",
         "category": "trvanlive"
       }
-    ]
+    ],
+    "portable": false
   },
   {
     "title": "Těstoviny s tuňákem v rajčatové omáčce",
@@ -679,7 +803,8 @@
         "unit": "ml",
         "category": "trvanlive"
       }
-    ]
+    ],
+    "portable": false
   },
   {
     "title": "Quesadilly s fazolemi a sýrem",
@@ -735,7 +860,8 @@
         "unit": "g",
         "category": "mlecne_vejce"
       }
-    ]
+    ],
+    "portable": false
   },
   {
     "title": "Čočka na kyselo s vejcem a okurkou",
@@ -807,6 +933,7 @@
         "unit": "ml",
         "category": "trvanlive"
       }
-    ]
+    ],
+    "portable": false
   }
 ]

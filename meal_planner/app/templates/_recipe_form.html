@@ -58,6 +58,9 @@
       <input type="checkbox" name="batch_friendly" {{ 'checked' if v.batch_friendly }}> Vhodné do zásoby (jen hlavní jídla)
     </label>
     <label class="flex items-center gap-2 text-sm">
+      <input type="checkbox" name="portable" {{ 'checked' if v.portable }}> Dá se vzít s sebou (do práce)
+    </label>
+    <label class="flex items-center gap-2 text-sm">
       <input type="checkbox" name="is_favorite" {{ 'checked' if v.is_favorite }}> Oblíbené
     </label>
   </section>

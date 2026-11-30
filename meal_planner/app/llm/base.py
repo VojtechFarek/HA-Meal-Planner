@@ -61,6 +61,8 @@ def check_draft(draft: RecipeDraft, req: RecipeRequest) -> RecipeDraft:
         problems.append(
             f"- prep_time_mins + cook_time_mins: {draft.total_time_mins} exceeds {req.max_total_time_mins}"
         )
+    if req.portable and not draft.portable:
+        problems.append("- portable: the dish must be easy to take to work (set portable = true)")
     disliked = disliked_in(draft, req.disliked_ingredients)
     if disliked:
         problems.append(f"- ingredients: do not use {', '.join(disliked)}")

@@ -165,7 +165,11 @@ def test_breakfast_and_snacks_may_repeat(conn):
     result = _generate(conn)
     slots = _week_slots(conn)
     breakfast_ids = [slots[(d, "breakfast")].recipe_id for d in planner.week_dates(WEEK)]
-    assert len(set(breakfast_ids)) == 3  # all 3 used, and repeated
+    state = planner.PlanState.load(conn, WEEK)
+    workday_ids = breakfast_ids[:5]
+    # Work days: only breakfasts you can take to work (3 seeds), so they repeat.
+    assert all(state.recipes[i].portable for i in workday_ids)
+    assert len(set(workday_ids)) == 3
     # variety: never the same breakfast two days in a row
     assert all(x != y for x, y in zip(breakfast_ids, breakfast_ids[1:]))
     for day in planner.week_dates(WEEK):

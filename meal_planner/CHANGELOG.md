@@ -11,3 +11,6 @@
 - Nastavení „Vaření a chutě“: vařící dny, styl jídel a suroviny, které nejíte (řídí se tím plánovač i AI).
 - Nové výchozí recepty: známá domácí jídla (tortilly, club sandwich, kuře na paprice, chilli, čočka…).
 - Fotky receptů z mobilu (zmenší se už v telefonu) a ikony podle hlavní bílkoviny.
+- Snídaně s sebou: v pracovní dny plánovač dává jen snídaně, které jde vzít do práce.
+- Nákup: nákupní seznam na vybrané dny, „Mám doma“, upozornění na nedávno objednané, export pro Rohlik, historie objednávek.
+- Nastavení: osoby, pravidla plánování, oblíbené značky, suroviny, které nekupovat.

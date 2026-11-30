@@ -29,6 +29,7 @@
   <span class="badge bg-stone-100 text-stone-700">{{ r.servings }} porce</span>
   <span class="badge bg-stone-100 text-stone-700">Příprava {{ r.prep_time_mins }} min · vaření {{ r.cook_time_mins }} min</span>
   {% if r.batch_friendly %}<span class="badge bg-sky-100 text-sky-800">Do zásoby</span>{% endif %}
+  {% if r.portable %}<span class="badge bg-teal-100 text-teal-800">S sebou</span>{% endif %}
   {% if r.is_fresh_meat_fish %}<span class="badge bg-rose-100 text-rose-800">Čerstvé maso/ryby</span>{% endif %}
   {% if r.rating %}<span class="badge bg-amber-50 text-amber-800">Hodnocení {{ r.rating }}/5</span>{% endif %}
   {% for tag in r.tags %}<span class="badge bg-emerald-50 text-emerald-800">{{ tag }}</span>{% endfor %}

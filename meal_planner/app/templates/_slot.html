@@ -48,6 +48,7 @@
     {% if v.leftovers %}
     <span class="badge bg-sky-100 text-sky-800" title="{{ confirm }}">Vařit na {{ v.leftovers|length + 1 }}×</span>
     {% endif %}
+    {% if v.recipe.portable and v.slot_type == "breakfast" %}<span class="badge bg-teal-100 text-teal-800">S sebou</span>{% endif %}
     {% if v.recipe.status == "draft" %}<span class="badge bg-violet-100 text-violet-800">AI návrh</span>{% endif %}
     {% if v.recipe.is_fresh_meat_fish and not v.is_leftover %}<span class="badge bg-rose-100 text-rose-800">Čerstvé maso</span>{% endif %}
   </div>

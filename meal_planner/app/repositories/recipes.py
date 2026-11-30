@@ -9,7 +9,7 @@ from ..schemas import AdvancePrep, Ingredient, Recipe, RecipeContent, RecipeIn
 
 _COLUMNS = (
     "id, title, meal_type, servings, prep_time_mins, cook_time_mins, protein_per_serving_g, "
-    "calories_per_serving, main_protein, tags_json, batch_friendly, instructions, "
+    "calories_per_serving, main_protein, tags_json, batch_friendly, portable, instructions, "
     "advance_prep_json, notes, rating, is_favorite, status, source, created_at, updated_at"
 )
 
@@ -30,6 +30,7 @@ def _row_values(data: RecipeContent) -> dict:
         "main_protein": data.main_protein,
         "tags_json": json.dumps(data.tags, ensure_ascii=False),
         "batch_friendly": int(data.batch_friendly),
+        "portable": int(data.portable),
         "instructions": data.instructions,
         "advance_prep_json": json.dumps(
             [p.model_dump() for p in data.advance_prep], ensure_ascii=False
@@ -120,6 +121,7 @@ def _hydrate(conn: sqlite3.Connection, rows: list[sqlite3.Row]) -> list[Recipe]:
         data["advance_prep"] = json.loads(data.pop("advance_prep_json"))
         data["batch_friendly"] = bool(data["batch_friendly"])
         data["is_favorite"] = bool(data["is_favorite"])
+        data["portable"] = bool(data["portable"])
         data["ingredients"] = [Ingredient.model_construct(**i) for i in by_recipe[row["id"]]]
         data["advance_prep"] = [AdvancePrep.model_construct(**p) for p in data["advance_prep"]]
         # Trust the DB and skip re-validation: an old row must never break a page.

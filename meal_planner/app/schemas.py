@@ -78,6 +78,7 @@ class RecipeContent(BaseModel):
     main_protein: MainProtein
     tags: list[str] = Field(max_length=10)
     batch_friendly: bool
+    portable: bool = False  # can be taken to work (box, jar, sandwich)
     instructions: _text(6000)
     advance_prep: list[AdvancePrep] = Field(max_length=10)
     ingredients: list[Ingredient] = Field(min_length=1, max_length=40)
@@ -134,6 +135,7 @@ class RecipeRequest(BaseModel):
     hint: str = Field(default="", max_length=300)
     avoid_titles: list[str] = Field(default_factory=list)
     batch_friendly: bool = False  # cook once, eat over several days (servings 4)
+    portable: bool = False  # must be easy to take to work
     food_style: str = Field(default="", max_length=300)
     disliked_ingredients: list[str] = Field(default_factory=list)
 
@@ -192,8 +194,10 @@ class HouseholdSettings(BaseModel):
     batch_max_leftovers: int = Field(default=2, ge=1, le=5)
     food_style: str = Field(default=DEFAULT_FOOD_STYLE, max_length=300)
     disliked_ingredients: list[str] = Field(default_factory=list, max_length=30)
+    work_days: list[int] = Field(default_factory=lambda: [0, 1, 2, 3, 4])
+    portable_breakfast_on_work_days: bool = True
 
-    @field_validator("cooking_days")
+    @field_validator("cooking_days", "work_days")
     @classmethod
     def _check_days(cls, days: list[int]) -> list[int]:
         if any(d < 0 or d > 6 for d in days):

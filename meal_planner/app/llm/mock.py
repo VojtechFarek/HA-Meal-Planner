@@ -138,5 +138,6 @@ class MockLLMClient(LLMClient):
             "servings": 4 if req.batch_friendly else 2,
             "protein_per_serving_g": max(base["protein_per_serving_g"], round(req.protein_target_g)),
             "batch_friendly": req.batch_friendly,
+            "portable": req.portable,
             "advance_prep": [],
         }

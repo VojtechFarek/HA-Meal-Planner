@@ -69,6 +69,11 @@ def user_prompt(req: RecipeRequest) -> str:
             "Vaří se do zásoby: servings = 4, batch_friendly = true, jídlo musí vydržet 3 dny "
             "v lednici a dobře se ohřívat (do krabičky do práce)."
         )
+    if req.portable:
+        lines.append(
+            "Snídaně do práce: musí jít připravit předem a vzít s sebou v krabičce, "
+            "sklenici nebo jako sendvič, jíst se dá studená (portable = true)."
+        )
     if req.food_style:
         lines.append(f"Styl jídel domácnosti: {req.food_style}")
     if req.disliked_ingredients:

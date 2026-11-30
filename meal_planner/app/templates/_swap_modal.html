@@ -25,7 +25,7 @@
           <span class="font-medium">{{ r.title }}{% if r.is_favorite %} <span class="text-amber-500" title="Oblíbené">★</span>{% endif %}</span>
           <span class="whitespace-nowrap text-xs text-stone-500">{{ r.protein_per_serving_g|num }} g · {{ r.total_time_mins }} min</span>
         </span>
-        <span class="text-xs text-stone-500">{{ MAIN_PROTEIN_LABELS[r.main_protein] }}{% if r.is_fresh_meat_fish %} · čerstvé maso{% endif %}{% if r.batch_friendly %} · do zásoby{% endif %}</span>
+        <span class="text-xs text-stone-500">{{ MAIN_PROTEIN_LABELS[r.main_protein] }}{% if r.is_fresh_meat_fish %} · čerstvé maso{% endif %}{% if r.batch_friendly %} · do zásoby{% endif %}{% if r.portable %} · s sebou{% endif %}</span>
         {% for warning in c.violations %}
         <span class="mt-0.5 block text-xs text-amber-700">⚠ {{ warning }}</span>
         {% endfor %}

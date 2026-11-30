@@ -194,7 +194,7 @@ def test_clear_week(client):
 
 def test_cookbook_list_and_filters(client):
     html = client.get("/cookbook").text
-    assert "14 receptů" in html
+    assert "16 receptů" in html
     assert "1 recept" in client.get("/cookbook/list", params={"q": "quesadilly"}).text
     # Diacritics-insensitive search in titles and ingredients: "kure" finds "Kuře", "Kuřecí prsa"
     found = client.get("/cookbook/list", params={"q": "kure"}).text
