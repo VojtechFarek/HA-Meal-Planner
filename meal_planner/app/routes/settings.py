@@ -11,6 +11,7 @@ from ..repositories import persons as persons_repo
 from ..repositories import settings as settings_repo
 from ..repositories import staples as staples_repo
 from ..schemas import INGREDIENT_CATEGORIES, SLOT_TYPES, HouseholdSettings, Person
+from ..services import nutrition
 from ..web import render, toast
 
 router = APIRouter()
@@ -23,10 +24,23 @@ def _ai_info(request: Request):
     return {"provider": llm.provider_label, "model": llm.model} if llm else None
 
 
+def protein_plan(household: HouseholdSettings, persons: list[Person]) -> list[tuple[str, list[tuple[str, float]]]]:
+    """Grams of protein each person should get from each meal (what the shares mean)."""
+    shares = household.effective_slot_protein_share
+    rows = []
+    for slot_type in SLOT_TYPES:
+        per_serving = nutrition.slot_reference_target(persons, shares, slot_type)
+        rows.append((slot_type, [(p.name, per_serving * p.portion_factor) for p in persons]))
+    return rows
+
+
 def _context(conn) -> dict[str, Any]:
+    household = settings_repo.load(conn)
+    persons = persons_repo.list_persons(conn)
     return {
-        "household": settings_repo.load(conn),
-        "persons": persons_repo.list_persons(conn),
+        "household": household,
+        "persons": persons,
+        "protein_plan": protein_plan(household, persons),
         "brands": staples_repo.list_brands(conn),
         "staples": staples_repo.list_staples(conn),
         "errors": [],
@@ -111,6 +125,7 @@ async def save_cooking(request: Request):
         "cooking_days": _weekdays(form.getlist("cooking_days")),
         "work_days": _weekdays(form.getlist("work_days")),
         "portable_breakfast_on_work_days": form.get("portable_breakfast_on_work_days") == "on",
+        "dinner_style": form.get("dinner_style") or "main",
         "quick_meal_max_mins": _num(form.get("quick_meal_max_mins")),
         "batch_max_leftovers": _num(form.get("batch_max_leftovers")),
         "leftover_max_days": _num(form.get("leftover_max_days")),
@@ -126,7 +141,9 @@ async def save_cooking(request: Request):
 async def save_planning(request: Request):
     form = await request.form()
     try:
-        shares = {s: float(_num(form.get(f"share_{s}")) or 0) / 100 for s in SLOT_TYPES}
+        shares = None  # automatic, follows the dinner style
+        if form.get("share_manual") == "on":
+            shares = {s: float(_num(form.get(f"share_{s}")) or 0) / 100 for s in SLOT_TYPES}
         warn_days = {c: _num(form.get(f"warn_{c}")) for c in INGREDIENT_CATEGORIES}
     except ValueError:
         return _section(request, "_planning_settings.html", errors=["Zadejte čísla."])

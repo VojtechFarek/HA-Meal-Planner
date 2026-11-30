@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- Lehké večeře: v Nastavení → Vaření a chutě zvolte „Lehká / studená“. K večeři se pak plánují
+  sendviče, vajíčka na chlebu, wrapy a saláty (5 nových receptů), vaří se jen obědy a zbytky jdou na oběd.
+- Bílkoviny se mezi jídla rozdělují samy podle stylu večeře; Nastavení ukazuje gramy na osobu
+  místo procent (ruční procenta jsou pod „Pokročilé“).
+
 ## 0.1.1
 
 - Oprava: senzory se do Home Assistantu neposílaly, protože doplněk nenašel přístupový token

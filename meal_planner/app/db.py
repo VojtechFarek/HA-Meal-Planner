@@ -68,24 +68,38 @@ def current_version(conn: sqlite3.Connection) -> int:
 
 
 def migrate(conn: sqlite3.Connection) -> int:
-    """Apply pending migrations, each atomically. Returns the resulting version."""
+    """Apply pending migrations, each atomically. Returns the resulting version.
+
+    Foreign keys are off while migrating (table rebuilds would otherwise cascade
+    deletes) and checked afterwards.
+    """
     conn.execute("CREATE TABLE IF NOT EXISTS schema_version (version INTEGER NOT NULL)")
     conn.commit()
     version = current_version(conn)
-    for number, path in _migrations():
-        if number <= version:
-            continue
-        logger.info("Applying migration %s", path.name)
-        sql = path.read_text(encoding="utf-8")
-        try:
-            conn.executescript(
-                f"BEGIN;\n{sql}\n;INSERT INTO schema_version (version) VALUES ({number});\nCOMMIT;"
-            )
-        except Exception:
-            if conn.in_transaction:
-                conn.rollback()
-            raise
-        version = number
+    pending = [(n, p) for n, p in _migrations() if n > version]
+    if not pending:
+        return version
+    fk_was_on = conn.execute("PRAGMA foreign_keys").fetchone()[0] == 1
+    conn.execute("PRAGMA foreign_keys = OFF")
+    try:
+        for number, path in pending:
+            logger.info("Applying migration %s", path.name)
+            sql = path.read_text(encoding="utf-8")
+            try:
+                conn.executescript(
+                    f"BEGIN;\n{sql}\n;INSERT INTO schema_version (version) VALUES ({number});\nCOMMIT;"
+                )
+            except Exception:
+                if conn.in_transaction:
+                    conn.rollback()
+                raise
+            version = number
+        problems = conn.execute("PRAGMA foreign_key_check").fetchall()
+        if problems:
+            raise RuntimeError(f"Foreign key check failed after migration: {problems[:5]}")
+    finally:
+        if fk_was_on:
+            conn.execute("PRAGMA foreign_keys = ON")
     return version
 
 
@@ -94,15 +108,37 @@ def load_seed_recipes(path: Path = SEED_RECIPES_FILE) -> list[RecipeIn]:
     return TypeAdapter(list[RecipeIn]).validate_python(data)
 
 
+SEEDED_TYPES_KEY = "_seeded_meal_types"
+# Installs created before the marker existed got the original seed types.
+_ORIGINAL_SEED_TYPES = ("breakfast", "snack", "main")
+
+
 def seed_recipes(conn: sqlite3.Connection) -> int:
-    """Insert the seed cookbook, only when the recipes table is empty."""
-    if recipes_repo.count(conn) > 0:
-        return 0
+    """Insert seed recipes on first boot, and later only for meal types that were
+    added to the seed file since (e.g. light dinners). Never re-adds a type, so
+    recipes the user deleted stay deleted."""
+    row = conn.execute("SELECT value_json FROM settings WHERE key = ?", (SEEDED_TYPES_KEY,)).fetchone()
+    if row is not None:
+        done = set(json.loads(row[0]))
+    elif recipes_repo.count(conn) > 0:
+        done = set(_ORIGINAL_SEED_TYPES)
+    else:
+        done = set()
     seeds = load_seed_recipes()
+    added = 0
     for recipe in seeds:
-        recipes_repo.create(conn, recipe, status="saved", source="seed")
-    logger.info("Seeded %d recipes", len(seeds))
-    return len(seeds)
+        if recipe.meal_type not in done:
+            recipes_repo.create(conn, recipe, status="saved", source="seed")
+            added += 1
+    done |= {r.meal_type for r in seeds}
+    conn.execute(
+        "INSERT INTO settings (key, value_json) VALUES (?, ?) "
+        "ON CONFLICT (key) DO UPDATE SET value_json = excluded.value_json",
+        (SEEDED_TYPES_KEY, json.dumps(sorted(done))),
+    )
+    if added:
+        logger.info("Seeded %d recipes", added)
+    return added
 
 
 def init_db(path: Path) -> Database:

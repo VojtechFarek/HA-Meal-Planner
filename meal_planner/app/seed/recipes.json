@@ -935,5 +935,267 @@
       }
     ],
     "portable": false
+  },
+  {
+    "title": "Vajíčka natvrdo na chlebu s cottage",
+    "meal_type": "light",
+    "servings": 2,
+    "prep_time_mins": 5,
+    "cook_time_mins": 10,
+    "protein_per_serving_g": 31,
+    "calories_per_serving": 455,
+    "main_protein": "vejce",
+    "tags": [
+      "studené",
+      "rychlé"
+    ],
+    "batch_friendly": false,
+    "portable": false,
+    "instructions": "1. Vejce uvařte natvrdo (10 minut), zchlaďte a oloupejte.\n2. Chléb namažte cottage, osolte a opepřete.\n3. Obložte plátky vajec a rajčat.",
+    "advance_prep": [],
+    "ingredients": [
+      {
+        "name": "Vejce",
+        "quantity": 4,
+        "unit": "ks",
+        "category": "mlecne_vejce"
+      },
+      {
+        "name": "Cottage cheese",
+        "quantity": 200,
+        "unit": "g",
+        "category": "mlecne_vejce"
+      },
+      {
+        "name": "Žitný chléb",
+        "quantity": 160,
+        "unit": "g",
+        "category": "pecivo"
+      },
+      {
+        "name": "Rajče",
+        "quantity": 2,
+        "unit": "ks",
+        "category": "zelenina_ovoce"
+      }
+    ]
+  },
+  {
+    "title": "Sendvič s tuňákem a vejcem",
+    "meal_type": "light",
+    "servings": 2,
+    "prep_time_mins": 10,
+    "cook_time_mins": 10,
+    "protein_per_serving_g": 36,
+    "calories_per_serving": 385,
+    "main_protein": "ryba",
+    "tags": [
+      "sendvič",
+      "studené"
+    ],
+    "batch_friendly": false,
+    "portable": false,
+    "instructions": "1. Vejce uvařte natvrdo a nakrájejte.\n2. Tuňáka sceďte a smíchejte s jogurtem, solí a pepřem.\n3. Na toast dejte salát, tuňákovou směs, vejce a plátky okurky a přiklopte.",
+    "advance_prep": [],
+    "ingredients": [
+      {
+        "name": "Toastový chléb celozrnný",
+        "quantity": 160,
+        "unit": "g",
+        "category": "pecivo"
+      },
+      {
+        "name": "Tuňák ve vlastní šťávě",
+        "quantity": 160,
+        "unit": "g",
+        "category": "trvanlive"
+      },
+      {
+        "name": "Vejce",
+        "quantity": 2,
+        "unit": "ks",
+        "category": "mlecne_vejce"
+      },
+      {
+        "name": "Řecký jogurt bílý 0 %",
+        "quantity": 60,
+        "unit": "g",
+        "category": "mlecne_vejce"
+      },
+      {
+        "name": "Ledový salát",
+        "quantity": 1,
+        "unit": "ks",
+        "category": "zelenina_ovoce"
+      },
+      {
+        "name": "Salátová okurka",
+        "quantity": 1,
+        "unit": "ks",
+        "category": "zelenina_ovoce"
+      }
+    ]
+  },
+  {
+    "title": "Wrap s cottage, vejcem a zeleninou",
+    "meal_type": "light",
+    "servings": 2,
+    "prep_time_mins": 10,
+    "cook_time_mins": 10,
+    "protein_per_serving_g": 26,
+    "calories_per_serving": 400,
+    "main_protein": "mlecne",
+    "tags": [
+      "studené",
+      "rychlé"
+    ],
+    "batch_friendly": false,
+    "portable": false,
+    "instructions": "1. Vejce uvařte natvrdo a nakrájejte.\n2. Tortillu potřete cottage, posypte solí a pepřem.\n3. Přidejte vejce, nakrájenou papriku a salát, pevně zabalte a rozkrojte.",
+    "advance_prep": [],
+    "ingredients": [
+      {
+        "name": "Tortilly celozrnné",
+        "quantity": 2,
+        "unit": "ks",
+        "category": "pecivo"
+      },
+      {
+        "name": "Cottage cheese",
+        "quantity": 200,
+        "unit": "g",
+        "category": "mlecne_vejce"
+      },
+      {
+        "name": "Vejce",
+        "quantity": 3,
+        "unit": "ks",
+        "category": "mlecne_vejce"
+      },
+      {
+        "name": "Červená paprika",
+        "quantity": 1,
+        "unit": "ks",
+        "category": "zelenina_ovoce"
+      },
+      {
+        "name": "Ledový salát",
+        "quantity": 1,
+        "unit": "ks",
+        "category": "zelenina_ovoce"
+      }
+    ]
+  },
+  {
+    "title": "Tvarohová pomazánka s vejcem a chlebem",
+    "meal_type": "light",
+    "servings": 2,
+    "prep_time_mins": 10,
+    "cook_time_mins": 10,
+    "protein_per_serving_g": 29,
+    "calories_per_serving": 370,
+    "main_protein": "mlecne",
+    "tags": [
+      "studené",
+      "česká klasika"
+    ],
+    "batch_friendly": false,
+    "portable": false,
+    "instructions": "1. Vejce uvařte natvrdo a nadrobno nasekejte.\n2. Smíchejte s tvarohem, nakrájenou jarní cibulkou, solí a pepřem.\n3. Podávejte na chlebu s ředkvičkami.",
+    "advance_prep": [],
+    "ingredients": [
+      {
+        "name": "Tvaroh odtučněný",
+        "quantity": 250,
+        "unit": "g",
+        "category": "mlecne_vejce"
+      },
+      {
+        "name": "Vejce",
+        "quantity": 2,
+        "unit": "ks",
+        "category": "mlecne_vejce"
+      },
+      {
+        "name": "Žitný chléb",
+        "quantity": 160,
+        "unit": "g",
+        "category": "pecivo"
+      },
+      {
+        "name": "Jarní cibulka",
+        "quantity": 1,
+        "unit": "ks",
+        "category": "zelenina_ovoce"
+      },
+      {
+        "name": "Ředkvičky",
+        "quantity": 100,
+        "unit": "g",
+        "category": "zelenina_ovoce"
+      }
+    ]
+  },
+  {
+    "title": "Salát s tuňákem, vejcem a fazolemi",
+    "meal_type": "light",
+    "servings": 2,
+    "prep_time_mins": 10,
+    "cook_time_mins": 10,
+    "protein_per_serving_g": 37,
+    "calories_per_serving": 460,
+    "main_protein": "ryba",
+    "tags": [
+      "salát",
+      "studené"
+    ],
+    "batch_friendly": false,
+    "portable": false,
+    "instructions": "1. Vejce uvařte natvrdo a rozčtvrťte.\n2. Salát natrhejte, přidejte rozpůlená rajčata, scezené fazole a tuňáka.\n3. Zakápněte olivovým olejem, osolte, opepřete a navrch dejte vejce. Podávejte s chlebem.",
+    "advance_prep": [],
+    "ingredients": [
+      {
+        "name": "Tuňák ve vlastní šťávě",
+        "quantity": 160,
+        "unit": "g",
+        "category": "trvanlive"
+      },
+      {
+        "name": "Vejce",
+        "quantity": 2,
+        "unit": "ks",
+        "category": "mlecne_vejce"
+      },
+      {
+        "name": "Červené fazole sterilované",
+        "quantity": 200,
+        "unit": "g",
+        "category": "trvanlive"
+      },
+      {
+        "name": "Ledový salát",
+        "quantity": 1,
+        "unit": "ks",
+        "category": "zelenina_ovoce"
+      },
+      {
+        "name": "Cherry rajčata",
+        "quantity": 200,
+        "unit": "g",
+        "category": "zelenina_ovoce"
+      },
+      {
+        "name": "Olivový olej",
+        "quantity": 10,
+        "unit": "ml",
+        "category": "trvanlive"
+      },
+      {
+        "name": "Celozrnný chléb",
+        "quantity": 100,
+        "unit": "g",
+        "category": "pecivo"
+      }
+    ]
   }
 ]

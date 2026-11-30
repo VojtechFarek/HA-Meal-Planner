@@ -31,6 +31,20 @@
     </label>
   </fieldset>
 
+  <fieldset>
+    <legend class="text-sm text-stone-600">Večeře</legend>
+    <div class="mt-1 flex flex-col gap-2 text-sm sm:flex-row sm:gap-6">
+      <label class="flex items-start gap-2">
+        <input type="radio" name="dinner_style" value="light" class="mt-1" {{ 'checked' if h.dinner_style == 'light' }}>
+        <span><strong>Lehká / studená</strong><br><span class="text-xs text-stone-500">sendvič, vajíčka na chlebu, wrap, salát. Vaří se jen obědy a zbytky jdou jen na oběd.</span></span>
+      </label>
+      <label class="flex items-start gap-2">
+        <input type="radio" name="dinner_style" value="main" class="mt-1" {{ 'checked' if h.dinner_style == 'main' }}>
+        <span><strong>Teplé hlavní jídlo</strong><br><span class="text-xs text-stone-500">jako oběd, včetně várek a zbytků.</span></span>
+      </label>
+    </div>
+  </fieldset>
+
   <div class="grid gap-3 sm:grid-cols-3">
     <label class="field">Rychlé jídlo nejvýše (min)
       <input name="quick_meal_max_mins" type="number" min="5" max="120" value="{{ h.quick_meal_max_mins }}" class="input">

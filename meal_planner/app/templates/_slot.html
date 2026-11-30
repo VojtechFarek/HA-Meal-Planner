@@ -6,7 +6,7 @@
 {% macro slot_cell(v, base, ai_enabled) %}
 {% set url = base ~ "/planner/slot/" ~ v.day.isoformat() ~ "/" ~ v.slot_type %}
 {% set confirm = leftovers_confirm(v.leftovers) %}
-{% set is_main = v.slot_type in ("lunch", "dinner") %}
+{% set is_main = v.is_main %}
 <div id="slot-{{ v.key }}"
      class="slot relative rounded-lg border p-2 text-sm {{ 'border-sky-200 bg-sky-50' if v.is_leftover else ('border-stone-200 bg-white' if v.recipe else 'border-dashed border-stone-300 bg-stone-50') }}">
   <div class="flex items-center justify-between gap-1 text-xs text-stone-500">

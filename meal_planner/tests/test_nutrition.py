@@ -10,7 +10,7 @@ PERSONS = [
     Person(id=1, name="Osoba 1", daily_protein_target_g=160, portion_factor=1.2),
     Person(id=2, name="Osoba 2", daily_protein_target_g=110, portion_factor=0.8),
 ]
-SHARES = HouseholdSettings().slot_protein_share
+SHARES = HouseholdSettings().effective_slot_protein_share
 
 
 @pytest.mark.parametrize(

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 import random
 from datetime import date, timedelta
 
@@ -45,6 +46,9 @@ def test_settings_page_sections(client):
         assert heading in html
     assert 'value="Osoba 1"' in html and 'value="1,2"' in html
     assert 'name="share_dinner" type="number" min="0" max="100" step="1" value="30"' in html
+    # Protein per meal in grams: dinner = 270 g / 2.0 portions x 30 % x portion factor
+    assert re.search(r"Večeře</td>\s*<td[^>]*>49 g</td>\s*<td[^>]*>32 g</td>", html)
+    assert "Za den" in html
 
 
 def test_save_persons(client):
@@ -71,7 +75,7 @@ def test_save_persons_invalid_keeps_old(client):
 
 def _planning(**overrides):
     data = {"fridge_max_fresh_meat_per_week": "4", "no_repeat_days": "10", "new_ai_recipes_per_week": "0",
-            "share_breakfast": "20", "share_snack_am": "10", "share_lunch": "30", "share_snack_pm": "10",
+            "share_manual": "on", "share_breakfast": "20", "share_snack_am": "10", "share_lunch": "30", "share_snack_pm": "10",
             "share_dinner": "30"}
     data.update({f"warn_{c}": "5" for c in HouseholdSettings().order_warning_days})
     data.update(overrides)
@@ -89,7 +93,7 @@ def test_save_planning(client):
 def test_planning_shares_must_sum_to_100(client):
     resp = client.post("/settings/planning", data=_planning(share_dinner="50"))
     assert "100 %" in resp.text
-    assert _settings(client).slot_protein_share["dinner"] == pytest.approx(0.30)
+    assert _settings(client).slot_protein_share is None  # still automatic
 
 
 def test_planning_rejects_out_of_range(client):

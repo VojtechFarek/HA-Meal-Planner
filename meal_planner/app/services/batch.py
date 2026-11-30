@@ -29,15 +29,20 @@ def leftover_violations(
     target_day: date,
     target_slot_type: str,
     leftover_max_days: int,
+    allowed_slot_types: tuple[str, ...] = LEFTOVER_SLOT_TYPES,
 ) -> list[str]:
-    """Why `target` can't be a leftover of `source`; empty when the link is allowed."""
+    """Why `target` can't be a leftover of `source`; empty when the link is allowed.
+    `allowed_slot_types`: slots taking main dishes (only lunch with light dinners)."""
     problems = []
     if source.is_leftover:
         problems.append("Zdrojem nemůžou být zbytky.")
     if not can_be_source(source_recipe):
         problems.append("Recept není vhodný na vaření do zásoby.")
-    if target_slot_type not in LEFTOVER_SLOT_TYPES:
-        problems.append("Zbytky lze naplánovat jen na oběd nebo večeři.")
+    if target_slot_type not in allowed_slot_types:
+        if allowed_slot_types == ("lunch",):
+            problems.append("Při lehkých večeřích lze zbytky naplánovat jen na oběd.")
+        else:
+            problems.append("Zbytky lze naplánovat jen na oběd nebo večeři.")
     if slot_order(target_day, target_slot_type) <= slot_order(source.date, source.slot_type):
         problems.append("Zbytky musí být až po uvaření.")
     elif (target_day - source.date).days > leftover_max_days:
@@ -54,7 +59,11 @@ def shopping_scale(n_leftovers: int, persons: Sequence[Person]) -> float:
 # --- Slot changes (DB) ---------------------------------------------------------------
 
 def eligible_sources(
-    conn: sqlite3.Connection, target_day: date, target_slot_type: str, leftover_max_days: int
+    conn: sqlite3.Connection,
+    target_day: date,
+    target_slot_type: str,
+    leftover_max_days: int,
+    allowed_slot_types: tuple[str, ...] = LEFTOVER_SLOT_TYPES,
 ) -> list[tuple[Slot, Recipe]]:
     """Earlier cooked slots the target could take leftovers from, newest first."""
     candidates = slots_repo.list_range(conn, target_day - timedelta(days=leftover_max_days), target_day)
@@ -62,7 +71,9 @@ def eligible_sources(
     result = []
     for slot in candidates:
         recipe = recipes.get(slot.recipe_id)
-        if recipe and not leftover_violations(slot, recipe, target_day, target_slot_type, leftover_max_days):
+        if recipe and not leftover_violations(
+            slot, recipe, target_day, target_slot_type, leftover_max_days, allowed_slot_types
+        ):
             result.append((slot, recipe))
     result.sort(key=lambda pair: slot_order(pair[0].date, pair[0].slot_type), reverse=True)
     return result
@@ -93,13 +104,16 @@ def link_leftover(
     target_day: date,
     target_slot_type: str,
     leftover_max_days: int,
+    allowed_slot_types: tuple[str, ...] = LEFTOVER_SLOT_TYPES,
 ) -> int:
     """Make the target slot eat leftovers of the source. Raises ValueError (Czech message)."""
     source = slots_repo.get_by_id(conn, source_slot_id)
     if source is None:
         raise ValueError("Zdrojové jídlo už neexistuje.")
     recipe = recipes_repo.get(conn, source.recipe_id) if source.recipe_id else None
-    problems = leftover_violations(source, recipe, target_day, target_slot_type, leftover_max_days)
+    problems = leftover_violations(
+        source, recipe, target_day, target_slot_type, leftover_max_days, allowed_slot_types
+    )
     if problems:
         raise ValueError(" ".join(problems))
     existing = slots_repo.get(conn, target_day, target_slot_type)

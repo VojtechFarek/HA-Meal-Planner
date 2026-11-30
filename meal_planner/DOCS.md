@@ -106,6 +106,9 @@ mode: single
 - **Naplánovat týden** doplní jen prázdná jídla. Ve **vařící dny** vaří větší várky a v ostatní dny
   dá **zbytky** (nejvýše 3 dny staré). Když zbytky nejsou, dá rychlé jídlo.
 - V **pracovní dny** dává jen snídaně, které jde vzít s sebou.
+- **Večeře** může být teplé hlavní jídlo, nebo **lehká / studená** (sendvič, vajíčka na chlebu, wrap,
+  salát). Přepíná se v Nastavení → Vaření a chutě. U lehkých večeří se vaří jen obědy a víc bílkovin
+  připadne na oběd. Kolik gramů má mít které jídlo, ukazuje Nastavení → Plánování.
 - Hlídá limit vaření z **čerstvého masa a ryb** za týden (lednice), neopakuje hlavní jídlo
   do 7 dnů a vynechá recepty se surovinami, které nejíte.
 - S AI navrhne i nové recepty. Uloží se jako **koncept**, a pokud ho do 14 dnů neuložíte
