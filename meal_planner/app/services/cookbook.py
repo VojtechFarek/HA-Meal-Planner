@@ -41,7 +41,10 @@ def filter_recipes(recipes: Iterable[Recipe], f: RecipeFilter) -> list[Recipe]:
             continue
         if f.favorites and not r.is_favorite:
             continue
-        if f.status and r.status != f.status:
+        if f.status == "hidden":
+            if not r.hidden:
+                continue
+        elif f.status and r.status != f.status:
             continue
         if needle and needle not in fold(r.title) and not any(needle in fold(i.name) for i in r.ingredients):
             continue

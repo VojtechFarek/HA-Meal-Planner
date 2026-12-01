@@ -19,6 +19,7 @@
             {{ MEAL_TYPE_LABELS[r.meal_type] }} · {{ r.protein_per_serving_g|num }} g bílkovin · {{ r.total_time_mins }} min
           </span>
           <span class="mt-2 flex flex-wrap gap-1">
+            {% if r.hidden %}<span class="badge bg-red-50 text-red-800">Nechceme</span>{% endif %}
             {% if r.status == "draft" %}<span class="badge bg-violet-100 text-violet-800">Koncept AI</span>{% endif %}
             {% if r.batch_friendly %}<span class="badge bg-sky-100 text-sky-800">Do zásoby</span>{% endif %}
             {% if r.portable %}<span class="badge bg-teal-100 text-teal-800">S sebou</span>{% endif %}

@@ -1,0 +1,42 @@
+{% set h = household %}
+<form id="autoplan-settings" class="space-y-4 rounded-xl border border-stone-200 bg-white p-4"
+      hx-post="{{ base }}/settings/autoplan" hx-target="this" hx-swap="outerHTML">
+  <h2 class="font-medium">Automatické plánování</h2>
+  {% include "_settings_errors.html" %}
+
+  <label class="flex items-center gap-2 text-sm">
+    <input type="checkbox" name="auto_plan_enabled" {{ 'checked' if h.auto_plan_enabled }}>
+    Každý týden automaticky naplánovat ten příští
+  </label>
+
+  <div class="grid gap-3 sm:grid-cols-3">
+    <label class="field">Den
+      <select name="auto_plan_weekday" class="input">
+        {% for name in DAY_NAMES_LONG %}
+        <option value="{{ loop.index0 }}" {{ 'selected' if loop.index0 == h.auto_plan_weekday }}>{{ name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="field">Čas
+      <select name="auto_plan_hour" class="input">
+        {% for hour in range(24) %}
+        <option value="{{ hour }}" {{ 'selected' if hour == h.auto_plan_hour }}>{{ "%02d:00"|format(hour) }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="field">Upozornění do mobilu (nepovinné)
+      <input name="notify_service" value="{{ h.notify_service }}" maxlength="100" class="input" placeholder="notify.mobile_app_telefon">
+    </label>
+  </div>
+
+  <p class="text-xs text-stone-500">
+    Doplní jen prázdná jídla příštího týdne, stejně jako „Naplánovat týden“, a pošle upozornění.
+    Název služby najdete v Home Assistantu ve Vývojářské nástroje → Akce, když napíšete „notify.mobile_app“.
+  </p>
+
+  <div class="flex flex-wrap gap-2">
+    <button class="btn-primary">Uložit</button>
+    <button type="button" class="btn-secondary" hx-post="{{ base }}/settings/notify-test"
+            hx-include="closest form" hx-swap="none">Poslat zkušební upozornění</button>
+  </div>
+</form>

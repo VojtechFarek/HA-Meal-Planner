@@ -10,7 +10,7 @@ from ..schemas import AdvancePrep, Ingredient, Recipe, RecipeContent, RecipeIn
 _COLUMNS = (
     "id, title, meal_type, servings, prep_time_mins, cook_time_mins, protein_per_serving_g, "
     "calories_per_serving, main_protein, tags_json, batch_friendly, portable, instructions, "
-    "advance_prep_json, notes, rating, is_favorite, status, source, created_at, updated_at"
+    "advance_prep_json, notes, rating, is_favorite, status, source, created_at, updated_at, hidden"
 )
 
 
@@ -88,6 +88,26 @@ def set_status(conn: sqlite3.Connection, recipe_id: int, status: str) -> None:
     )
 
 
+def set_rating(conn: sqlite3.Connection, recipe_id: int, rating: Optional[int]) -> None:
+    if rating is not None and not 1 <= rating <= 5:
+        raise ValueError("rating must be 1-5")
+    conn.execute(
+        "UPDATE recipes SET rating = ?, updated_at = ? WHERE id = ?", (rating, now_iso(), recipe_id)
+    )
+
+
+def set_favorite(conn: sqlite3.Connection, recipe_id: int, favorite: bool) -> None:
+    conn.execute(
+        "UPDATE recipes SET is_favorite = ?, updated_at = ? WHERE id = ?", (int(favorite), now_iso(), recipe_id)
+    )
+
+
+def set_hidden(conn: sqlite3.Connection, recipe_id: int, hidden: bool) -> None:
+    conn.execute(
+        "UPDATE recipes SET hidden = ?, updated_at = ? WHERE id = ?", (int(hidden), now_iso(), recipe_id)
+    )
+
+
 def delete(conn: sqlite3.Connection, recipe_id: int) -> None:
     conn.execute("DELETE FROM recipes WHERE id = ?", (recipe_id,))
 
@@ -122,6 +142,7 @@ def _hydrate(conn: sqlite3.Connection, rows: list[sqlite3.Row]) -> list[Recipe]:
         data["batch_friendly"] = bool(data["batch_friendly"])
         data["is_favorite"] = bool(data["is_favorite"])
         data["portable"] = bool(data["portable"])
+        data["hidden"] = bool(data["hidden"])
         data["ingredients"] = [Ingredient.model_construct(**i) for i in by_recipe[row["id"]]]
         data["advance_prep"] = [AdvancePrep.model_construct(**p) for p in data["advance_prep"]]
         # Trust the DB and skip re-validation: an old row must never break a page.

@@ -17,6 +17,12 @@
   </div>
 </div>
 
+{% if r.hidden %}
+<p class="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+  Tento recept máte označený „Nechceme“: plánovač ho nepoužije a v nabídce receptů se neukáže.
+</p>
+{% endif %}
+
 {% if r.status == "draft" %}
 <p class="mb-4 rounded-lg border border-violet-200 bg-violet-50 p-3 text-sm text-violet-900">
   Toto je koncept od AI. Plánovač ho nepoužije jako recept z kuchařky, dokud ho neuložíte. Neuložené koncepty, které nejsou v plánu, se po 14 dnech smažou.
@@ -33,6 +39,28 @@
   {% if r.is_fresh_meat_fish %}<span class="badge bg-rose-100 text-rose-800">Čerstvé maso/ryby</span>{% endif %}
   {% if r.rating %}<span class="badge bg-amber-50 text-amber-800">Hodnocení {{ r.rating }}/5</span>{% endif %}
   {% for tag in r.tags %}<span class="badge bg-emerald-50 text-emerald-800">{{ tag }}</span>{% endfor %}
+</div>
+
+<div class="mb-6 flex flex-wrap items-center gap-3 text-sm">
+  <span class="text-stone-500">Jak vám chutnalo?</span>
+  <span class="flex gap-1">
+    {% for n in range(1, 6) %}
+    <button class="text-lg leading-none {{ 'text-amber-500' if r.rating and n <= r.rating else 'text-stone-400' }}"
+            hx-post="{{ base }}/cookbook/{{ r.id }}/rate" hx-vals='{"rating": "{{ n }}"}' aria-label="Hodnocení {{ n }} z 5">★</button>
+    {% endfor %}
+  </span>
+  {% if r.rating %}
+  <button class="btn-ghost text-xs" hx-post="{{ base }}/cookbook/{{ r.id }}/rate" hx-vals='{"rating": "0"}'>Zrušit hodnocení</button>
+  {% endif %}
+  <button class="btn-secondary" hx-post="{{ base }}/cookbook/{{ r.id }}/favorite">
+    {{ "Odebrat z oblíbených" if r.is_favorite else "★ Přidat do oblíbených" }}
+  </button>
+  {% if r.hidden %}
+  <button class="btn-secondary" hx-post="{{ base }}/cookbook/{{ r.id }}/hidden" hx-vals='{"hidden": "0"}'>Zase plánovat</button>
+  {% else %}
+  <button class="btn-ghost text-red-700" hx-post="{{ base }}/cookbook/{{ r.id }}/hidden" hx-vals='{"hidden": "1"}'
+          hx-confirm="Nechceme: „{{ r.title }}“ se už nebude plánovat. Pokračovat?">Nechceme</button>
+  {% endif %}
 </div>
 
 <div class="grid gap-6 md:grid-cols-3">

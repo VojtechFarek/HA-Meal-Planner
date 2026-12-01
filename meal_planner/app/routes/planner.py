@@ -19,7 +19,7 @@ from ..repositories import recipes as recipes_repo
 from ..repositories import settings as settings_repo
 from ..repositories import slots as slots_repo
 from ..schemas import SLOT_TYPES
-from ..services import batch, planner
+from ..services import autoplan, batch, planner
 from ..web import render, slot_name, toast
 
 logger = logging.getLogger(__name__)
@@ -98,6 +98,47 @@ def clear_slot(request: Request, day: str, slot_type: str):
     return _week_response(request, planner.week_start_of(d))
 
 
+def _slot_recipe(conn, day: date, slot_type: str):
+    slot = slots_repo.get(conn, day, slot_type)
+    recipe = recipes_repo.get(conn, slot.recipe_id) if slot and slot.recipe_id else None
+    if recipe is None:
+        raise HTTPException(404)
+    return slot, recipe
+
+
+@router.post("/planner/slot/{day}/{slot_type}/rate")
+def rate_slot_recipe(request: Request, day: str, slot_type: str, rating: int = Form(...)):
+    d, st = _slot_args(day, slot_type)
+    if not 1 <= rating <= 5:
+        raise HTTPException(422)
+    with request.app.state.db.connection() as conn:
+        _slot, recipe = _slot_recipe(conn, d, st)
+        recipes_repo.set_rating(conn, recipe.id, rating)
+    return _week_response(request, planner.week_start_of(d), headers=toast(f"Hodnocení {rating}/5 uloženo."))
+
+
+@router.post("/planner/slot/{day}/{slot_type}/favorite")
+def favorite_slot_recipe(request: Request, day: str, slot_type: str):
+    d, st = _slot_args(day, slot_type)
+    with request.app.state.db.connection() as conn:
+        _slot, recipe = _slot_recipe(conn, d, st)
+        recipes_repo.set_favorite(conn, recipe.id, not recipe.is_favorite)
+    message = "Odebráno z oblíbených." if recipe.is_favorite else "Přidáno do oblíbených."
+    return _week_response(request, planner.week_start_of(d), headers=toast(message))
+
+
+@router.post("/planner/slot/{day}/{slot_type}/hide")
+def hide_slot_recipe(request: Request, day: str, slot_type: str):
+    """'Nechceme': never plan this recipe again and empty this slot (its leftovers too)."""
+    d, st = _slot_args(day, slot_type)
+    with request.app.state.db.connection() as conn:
+        slot, recipe = _slot_recipe(conn, d, st)
+        recipes_repo.set_hidden(conn, recipe.id, True)
+        batch.clear_slot(conn, slot)
+    message = f"„{recipe.title}“ už se nebude plánovat. Vrátit ho jde v Kuchařce (filtr Skryté)."
+    return _week_response(request, planner.week_start_of(d), headers=toast(message))
+
+
 @router.get("/planner/slot/{day}/{slot_type}/leftover")
 def leftover_modal(request: Request, day: str, slot_type: str):
     d, st = _slot_args(day, slot_type)
@@ -126,18 +167,7 @@ def link_leftover(request: Request, day: str, slot_type: str, source_slot_id: in
 
 async def _ai_fill(request: Request, day: date, slot_type: str, hint: str = "") -> str:
     """Ask the AI for a recipe, store it as a draft and put it in the slot."""
-    llm = request.app.state.llm
-    if llm is None:
-        raise LLMError("AI je vypnutá (chybí API klíč).")
-    db = request.app.state.db
-    with db.connection() as conn:
-        state = planner.PlanState.load(conn, planner.week_start_of(day))
-        req = planner.build_ai_request(state, day, slot_type, hint=hint, avoid_titles=recipes_repo.titles(conn))
-    draft = await llm.generate_recipe(req)  # no DB connection held while waiting
-    with db.connection() as conn:
-        recipe_id = recipes_repo.create(conn, draft, status="draft", source="ai")
-        batch.set_recipe(conn, day, slot_type, recipe_id)
-    return draft.title
+    return await autoplan.fill_slot_with_ai(request.app.state.db, request.app.state.llm, day, slot_type, hint)
 
 
 @router.post("/planner/slot/{day}/{slot_type}/ai")

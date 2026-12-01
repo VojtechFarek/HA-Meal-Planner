@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Annotated, Literal, Optional, get_args
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
@@ -35,6 +36,7 @@ SLOT_MEAL_TYPE: dict[str, str] = {
 }
 
 DinnerStyle = Literal["main", "light"]
+NOTIFY_SERVICE_RE = re.compile(r"^notify\.[a-z0-9_]+$")
 
 
 def slot_meal_type(slot_type: str, dinner_style: str = "main") -> str:
@@ -127,6 +129,8 @@ class Recipe(RecipeIn):
     source: RecipeSource
     created_at: str
     updated_at: str
+    # Set from the planner/recipe page, not the editor (editing keeps it as is).
+    hidden: bool = False
 
 
 # --- LLM I/O ------------------------------------------------------------------
@@ -202,6 +206,11 @@ class HouseholdSettings(BaseModel):
     # None = automatic: chosen by dinner_style (see effective_slot_protein_share).
     slot_protein_share: Optional[dict[SlotType, float]] = None
     dinner_style: DinnerStyle = "main"
+    # Plan next week automatically (weekday 0 = Monday, local hour) and notify via HA.
+    auto_plan_enabled: bool = False
+    auto_plan_weekday: int = Field(default=6, ge=0, le=6)
+    auto_plan_hour: int = Field(default=18, ge=0, le=23)
+    notify_service: str = Field(default="", max_length=100)  # e.g. notify.mobile_app_telefon
     order_warning_days: dict[IngredientCategory, int] = Field(
         default_factory=lambda: dict(DEFAULT_ORDER_WARNING_DAYS)
     )
@@ -231,6 +240,14 @@ class HouseholdSettings(BaseModel):
             if item and item not in result:
                 result.append(item)
         return result
+
+    @field_validator("notify_service")
+    @classmethod
+    def _check_notify(cls, value: str) -> str:
+        value = value.strip()
+        if value and not NOTIFY_SERVICE_RE.match(value):
+            raise ValueError("notify_service must look like notify.mobile_app_name")
+        return value
 
     @field_validator("food_style")
     @classmethod

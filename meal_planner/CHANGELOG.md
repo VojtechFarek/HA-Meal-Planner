@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Hodnocení z plánovače: hvězdičky, ★ oblíbené a „Nechceme“ přímo v menu ⋯ u jídla i na stránce
+  receptu. Plánovač dává přednost oblíbeným, špatně hodnocené vybírá méně a „Nechceme“ už neplánuje.
+- Automatické plánování: ve zvolený den a hodinu se doplní příští týden a přijde upozornění do mobilu
+  (s tlačítkem pro zkušební upozornění).
+
 ## 0.2.1
 
 - Zálohy: Home Assistant při záloze doplněk na pár sekund zastaví, aby se databáze zazálohovala

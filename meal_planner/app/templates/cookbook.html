@@ -70,6 +70,7 @@
       <option value="">Vše</option>
       <option value="saved" {{ 'selected' if filter.status == 'saved' }}>Uložené</option>
       <option value="draft" {{ 'selected' if filter.status == 'draft' }}>Koncepty (AI)</option>
+      <option value="hidden" {{ 'selected' if filter.status == 'hidden' }}>Nechceme (skryté)</option>
     </select>
   </label>
   <label class="flex items-center gap-2 self-end pb-2 text-sm">
