@@ -5,20 +5,20 @@
 <div class="mb-4 flex flex-wrap items-center gap-3">
   <h1 class="text-2xl font-semibold">Nákup</h1>
   <div class="flex items-center gap-1">
-    <a href="{{ base }}/shopping?week={{ view.prev_week.isoformat() }}" class="btn-ghost" aria-label="Předchozí týden">‹</a>
+    <a href="{{ base }}/shopping?week={{ view.prev_week.isoformat() }}" class="btn-icon" aria-label="Předchozí týden">{{ icon("prev") }}</a>
     <span class="min-w-40 text-center font-medium">{{ view.days[0]|cz_date }} – {{ view.days[-1]|cz_date }} {{ view.days[-1].year }}</span>
-    <a href="{{ base }}/shopping?week={{ view.next_week.isoformat() }}" class="btn-ghost" aria-label="Další týden">›</a>
+    <a href="{{ base }}/shopping?week={{ view.next_week.isoformat() }}" class="btn-icon" aria-label="Další týden">{{ icon("next") }}</a>
   </div>
 </div>
 
-<form id="shopping-days" class="mb-4 rounded-xl border border-stone-200 bg-white p-3"
+<form id="shopping-days" class="mb-4 card p-3"
       hx-get="{{ base }}/shopping/list" hx-trigger="change" hx-target="#shopping-list" hx-swap="outerHTML">
   <input type="hidden" name="week" value="{{ ws }}">
   <input type="hidden" name="days_submitted" value="1">
-  <p class="mb-2 text-sm text-stone-600">Nakupuji na dny:</p>
+  <p class="mb-2 text-sm text-muted">Nakupuji na dny:</p>
   <div class="flex flex-wrap gap-2">
     {% for d in view.days %}
-    <label class="flex items-center gap-1.5 rounded-lg border border-stone-200 px-2.5 py-1.5 text-sm">
+    <label class="flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-sm">
       <input type="checkbox" name="days" value="{{ d.isoformat() }}" {{ 'checked' if d in view.selected }}>
       {{ d|day_name }} {{ d|cz_date }}
     </label>

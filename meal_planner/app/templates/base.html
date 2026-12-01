@@ -1,32 +1,43 @@
 <!doctype html>
-<html lang="cs">
+<html lang="cs" data-theme="light">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
   <title>{% block title %}Jídelníček{% endblock %} · Jídelníček</title>
+  {# Synchronous on purpose: applies the HA theme before the first paint. #}
+  <script src="{{ base }}/static/theme.js?v={{ version }}"></script>
   <link rel="stylesheet" href="{{ base }}/static/app.css?v={{ version }}">
   <script src="{{ base }}/static/htmx.min.js?v={{ version }}" defer></script>
   <script src="{{ base }}/static/app.js?v={{ version }}" defer></script>
 </head>
-<body class="min-h-screen bg-stone-50 text-stone-900 antialiased">
-  <header class="sticky top-0 z-20 border-b border-stone-200 bg-white/95 backdrop-blur">
-    <div class="mx-auto flex max-w-7xl items-center gap-4 px-4">
-      <a href="{{ base }}/" class="py-3 text-lg font-semibold text-emerald-700">Jídelníček</a>
-      <nav class="-mb-px flex flex-1 gap-1 overflow-x-auto" aria-label="Hlavní navigace">
-        {% for key, label, path in tabs %}
-        <a href="{{ base }}{{ path }}"
-           class="whitespace-nowrap border-b-2 px-3 py-3 text-sm font-medium {% if active == key %}border-emerald-600 text-emerald-700{% else %}border-transparent text-stone-500 hover:border-stone-300 hover:text-stone-700{% endif %}"
-           {% if active == key %}aria-current="page"{% endif %}>{{ label }}</a>
-        {% endfor %}
-      </nav>
-    </div>
+<body class="min-h-dvh bg-bg font-sans text-fg antialiased">
+  {# Desktop/tablet: slim tab bar. The HA panel header above already shows "Jídelníček". #}
+  <header class="sticky top-0 z-20 hidden border-b border-line bg-surface/95 backdrop-blur md:block">
+    <nav class="mx-auto flex max-w-7xl gap-1 px-4" aria-label="Hlavní navigace">
+      {% for key, label, path, icon_name in tabs %}
+      <a href="{{ base }}{{ path }}" class="nav-tab {{ 'nav-tab-active' if active == key }}"
+         {% if active == key %}aria-current="page"{% endif %}>{{ icon(icon_name) }}{{ label }}</a>
+      {% endfor %}
+    </nav>
   </header>
 
-  <main class="mx-auto max-w-7xl px-4 py-6">
+  <main class="mx-auto max-w-7xl px-4 pt-4 pb-28 md:pt-6 md:pb-10">
     {% block content %}{% endblock %}
   </main>
 
+  {# Phone: bottom tab bar, like a native app. #}
+  <nav class="pb-safe fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-surface/95 backdrop-blur md:hidden"
+       aria-label="Hlavní navigace">
+    {% for key, label, path, icon_name in tabs %}
+    <a href="{{ base }}{{ path }}" class="bottom-tab {{ 'bottom-tab-active' if active == key }}"
+       {% if active == key %}aria-current="page"{% endif %}>
+      <span class="bottom-tab-pill">{{ icon(icon_name, "size-6") }}</span>{{ label }}
+    </a>
+    {% endfor %}
+  </nav>
+
   <div id="modal"></div>
-  <div id="toasts" class="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex flex-col items-center gap-2 px-4" aria-live="polite"></div>
+  <div id="toasts" class="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex flex-col items-center gap-2 px-4 md:bottom-6" aria-live="polite"></div>
 </body>
 </html>

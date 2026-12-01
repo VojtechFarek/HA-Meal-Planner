@@ -14,16 +14,17 @@ from starlette.responses import HTMLResponse, Response
 from starlette.templating import Jinja2Templates
 
 from . import __version__
+from .icons import icon
 from .schemas import INGREDIENT_CATEGORIES, MAIN_PROTEINS, MEAL_TYPES, SLOT_TYPES, UNITS
 
 APP_DIR = Path(__file__).resolve().parent
 STATIC_DIR = APP_DIR / "static"
 
-TABS = (
-    ("planner", "Plánovač", "/"),
-    ("cookbook", "Kuchařka", "/cookbook"),
-    ("shopping", "Nákup", "/shopping"),
-    ("settings", "Nastavení", "/settings"),
+TABS = (  # key, label, path, icon
+    ("planner", "Plánovač", "/", "planner"),
+    ("cookbook", "Kuchařka", "/cookbook", "cookbook"),
+    ("shopping", "Nákup", "/shopping", "shopping"),
+    ("settings", "Nastavení", "/settings", "settings"),
 )
 
 MEAL_TYPE_LABELS = {"breakfast": "Snídaně", "main": "Hlavní jídlo", "snack": "Svačina", "light": "Lehká večeře"}
@@ -129,6 +130,7 @@ _env.globals.update(
     DAY_NAMES_LONG=DAY_NAMES_LONG,
     CATEGORY_LABELS=CATEGORY_LABELS,
     slot_name=slot_name,
+    icon=icon,
 )
 templates = Jinja2Templates(env=_env, context_processors=[_common_context])
 

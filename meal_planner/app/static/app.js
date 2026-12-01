@@ -7,8 +7,9 @@
     var box = document.getElementById("toasts");
     if (!box || !message) return;
     var el = document.createElement("div");
-    el.className = "pointer-events-auto rounded-lg px-4 py-2 text-sm text-white shadow-lg " +
-      (kind === "error" ? "bg-red-600" : "bg-emerald-600");
+    // HA-style snackbar: inverse colours; errors in the error colour.
+    el.className = "pointer-events-auto max-w-md rounded-lg px-4 py-3 text-sm shadow-lg " +
+      (kind === "error" ? "bg-error text-white" : "bg-fg text-bg");
     el.setAttribute("role", kind === "error" ? "alert" : "status");
     el.textContent = message;
     box.appendChild(el);
@@ -58,10 +59,10 @@
     confirmEl = document.createElement("div");
     confirmEl.className = "fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4";
     var box = document.createElement("div");
-    box.className = "w-full max-w-sm rounded-2xl bg-white p-4 shadow-xl";
+    box.className = "w-full max-w-sm rounded-2xl bg-surface p-4 shadow-xl";
     box.setAttribute("role", "alertdialog");
     var text = document.createElement("p");
-    text.className = "mb-4 text-sm text-stone-800";
+    text.className = "mb-4 text-sm text-fg";
     text.textContent = question;
     var row = document.createElement("div");
     row.className = "flex justify-end gap-2";
@@ -110,6 +111,25 @@
     if (action === "up" && rowEl.previousElementSibling) rowEl.parentNode.insertBefore(rowEl, rowEl.previousElementSibling);
     if (action === "down" && rowEl.nextElementSibling) rowEl.parentNode.insertBefore(rowEl.nextElementSibling, rowEl);
   });
+
+  // --- Appearance (per device, see theme.js) -------------------------------------------
+  function markThemeChoice() {
+    if (!window.mpTheme) return;
+    var current = window.mpTheme.get();
+    document.querySelectorAll("[data-theme-choice]").forEach(function (el) {
+      var active = el.getAttribute("data-theme-choice") === current;
+      el.classList.toggle("chip-active", active);
+      el.setAttribute("aria-checked", active ? "true" : "false");
+    });
+  }
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-theme-choice]");
+    if (!btn || !window.mpTheme) return;
+    window.mpTheme.set(btn.getAttribute("data-theme-choice"));
+    markThemeChoice();
+  });
+  document.addEventListener("DOMContentLoaded", markThemeChoice);
+  document.addEventListener("htmx:afterSettle", markThemeChoice);
 
   // --- Copy for Rohlik -------------------------------------------------------------
   // HA is often served over plain HTTP (and the panel lives in an iframe), where

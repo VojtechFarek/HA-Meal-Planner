@@ -1,5 +1,5 @@
 {% set h = household %}
-<form id="autoplan-settings" class="space-y-4 rounded-xl border border-stone-200 bg-white p-4"
+<form id="autoplan-settings" class="space-y-4 card p-4"
       hx-post="{{ base }}/settings/autoplan" hx-target="this" hx-swap="outerHTML">
   <h2 class="font-medium">Automatické plánování</h2>
   {% include "_settings_errors.html" %}
@@ -29,7 +29,7 @@
     </label>
   </div>
 
-  <p class="text-xs text-stone-500">
+  <p class="text-xs text-muted">
     Doplní jen prázdná jídla příštího týdne, stejně jako „Naplánovat týden“, a pošle upozornění.
     Název služby najdete v Home Assistantu ve Vývojářské nástroje → Akce, když napíšete „notify.mobile_app“.
   </p>

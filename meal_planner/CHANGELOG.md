@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0
+
+- Nový vzhled, který ladí s Home Assistantem: barvy, světlý/tmavý režim i zaoblení karet se berou
+  z vašeho motivu v HA a mění se spolu s ním. V Nastavení → Vzhled jde pro dané zařízení zvolit
+  i pevně světlý nebo tmavý režim.
+- Na mobilu je navigace dole jako v aplikaci; nahoře už se neopakuje název „Jídelníček“.
+- Čistší tlačítka, ikony z Home Assistantu, větší plochy pro prsty, jednotné štítky a karty.
+
 ## 0.4.0
 
 - Import receptů: v Kuchařce → „Přidat recept, který znáte“ vložte odkaz na recept nebo jeho text.

@@ -7,8 +7,8 @@
 </div>
 
 {% if ai_enabled %}
-<details class="mb-4 rounded-xl border border-violet-200 bg-violet-50 p-4">
-  <summary class="cursor-pointer font-medium text-violet-900">Vytvořit recept pomocí AI</summary>
+<details class="mb-4 card p-4">
+  <summary class="cursor-pointer font-medium text-fg">Vytvořit recept pomocí AI</summary>
   <form class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
         hx-post="{{ base }}/cookbook/ai" hx-target="#ai-result" hx-indicator="#ai-busy" hx-disabled-elt="find button">
     <label class="field">Typ jídla
@@ -33,15 +33,15 @@
     </label>
     <div class="flex items-center gap-3 sm:col-span-2 lg:col-span-4">
       <button class="btn-primary">Navrhnout recept</button>
-      <span id="ai-busy" class="htmx-indicator text-sm text-violet-900"><span class="spinner mr-2"></span>AI vymýšlí recept, může to trvat i minutu…</span>
+      <span id="ai-busy" class="htmx-indicator text-sm text-muted"><span class="spinner mr-2"></span>AI vymýšlí recept, může to trvat i minutu…</span>
       <span id="ai-result"></span>
     </div>
   </form>
-  <p class="mt-2 text-xs text-violet-800">Návrh se otevře v editoru jako koncept. Do kuchařky se dostane, až ho uložíte.</p>
+  <p class="mt-2 text-xs text-muted">Návrh se otevře v editoru jako koncept. Do kuchařky se dostane, až ho uložíte.</p>
 </details>
 
-<details class="mb-4 rounded-xl border border-violet-200 bg-violet-50 p-4">
-  <summary class="cursor-pointer font-medium text-violet-900">Přidat recept, který znáte (odkaz nebo text)</summary>
+<details class="mb-4 card p-4">
+  <summary class="cursor-pointer font-medium text-fg">Přidat recept, který znáte (odkaz nebo text)</summary>
   <form class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
         hx-post="{{ base }}/cookbook/import" hx-target="#import-result" hx-indicator="#import-busy" hx-disabled-elt="find button">
     <label class="field sm:col-span-2">Odkaz na recept
@@ -58,15 +58,15 @@
     </label>
     <div class="flex items-center gap-3 sm:col-span-2 lg:col-span-4">
       <button class="btn-primary">Načíst recept</button>
-      <span id="import-busy" class="htmx-indicator text-sm text-violet-900"><span class="spinner mr-2"></span>Načítám a převádím recept…</span>
+      <span id="import-busy" class="htmx-indicator text-sm text-muted"><span class="spinner mr-2"></span>Načítám a převádím recept…</span>
       <span id="import-result"></span>
     </div>
   </form>
-  <p class="mt-2 text-xs text-violet-800">AI recept převede do češtiny, na gramy a odhadne bílkoviny. Otevře se v editoru jako koncept, zkontrolujte ho a uložte.</p>
+  <p class="mt-2 text-xs text-muted">AI recept převede do češtiny, na gramy a odhadne bílkoviny. Otevře se v editoru jako koncept, zkontrolujte ho a uložte.</p>
 </details>
 {% endif %}
 
-<form class="mb-4 grid gap-3 rounded-xl border border-stone-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4"
+<form class="mb-4 grid gap-3 card p-4 sm:grid-cols-2 lg:grid-cols-4"
       hx-get="{{ base }}/cookbook/list" hx-target="#recipe-list" hx-swap="outerHTML"
       hx-trigger="input delay:300ms, change">
   <label class="field sm:col-span-2">Hledat (název nebo surovina)

@@ -1,12 +1,17 @@
-{# Modal shell, loaded into #modal. Close: [data-close-modal], Esc or backdrop click (app.js). #}
+{# Sheet: slides up from the bottom on phones, centred dialog on larger screens.
+   Loaded into #modal. Close: [data-close-modal], Esc or backdrop tap (app.js). #}
 {% macro modal(title) %}
-<div class="modal-backdrop fixed inset-0 z-40 flex items-end justify-center bg-black/40 md:items-center" data-modal>
-  <div class="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-4 shadow-xl md:rounded-2xl" role="dialog" aria-modal="true" aria-label="{{ title }}">
-    <div class="mb-3 flex items-start justify-between gap-3">
+<div class="sheet-backdrop fixed inset-0 z-40 flex items-end justify-center bg-black/45 md:items-center md:p-6" data-modal>
+  <div class="sheet pb-safe flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl md:rounded-3xl"
+       role="dialog" aria-modal="true" aria-label="{{ title }}">
+    <div class="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-fg/20 md:hidden" aria-hidden="true"></div>
+    <div class="flex shrink-0 items-center justify-between gap-3 px-5 pt-3 pb-2">
       <h2 class="text-lg font-semibold">{{ title }}</h2>
-      <button type="button" class="btn-ghost" data-close-modal aria-label="Zavřít">✕</button>
+      <button type="button" class="btn-icon -mr-2" data-close-modal aria-label="Zavřít">{{ icon("close") }}</button>
     </div>
-    {{ caller() }}
+    <div class="overflow-y-auto px-5 pb-5">
+      {{ caller() }}
+    </div>
   </div>
 </div>
 {% endmacro %}
