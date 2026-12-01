@@ -98,13 +98,29 @@ class MockLLMClient(LLMClient):
         self._delay_s = delay_s
         self.calls: list[list[dict[str, str]]] = []
 
-    async def _complete(self, messages: list[dict[str, str]], req: RecipeRequest) -> str:
+    async def _complete(self, messages: list[dict[str, str]], req: Optional[RecipeRequest]) -> str:
         self.calls.append(messages)
         if self._delay_s:
             await asyncio.sleep(self._delay_s)
         if self._responses is not None:
             return self._responses.pop(0)
+        if req is None:
+            return json.dumps(self._imported(messages), ensure_ascii=False)
         return json.dumps(self._canned(req), ensure_ascii=False)
+
+    @staticmethod
+    def _imported(messages: list[dict[str, str]]) -> dict[str, Any]:
+        """Import: title = first line of the source text, so tests can trace it."""
+        text = messages[-1]["content"]
+        source = text.split("<recipe>", 1)[-1].split("</recipe>", 1)[0].strip()
+        title = (source.splitlines() or [""])[0].strip()[:100] or "Importovaný recept"
+        return {
+            "title": title, "meal_type": "main", "servings": 2, "prep_time_mins": 10, "cook_time_mins": 20,
+            "protein_per_serving_g": 35, "calories_per_serving": 550, "main_protein": "jine",
+            "tags": ["import"], "batch_friendly": False, "portable": False,
+            "instructions": "1. Připravte podle zdroje.", "advance_prep": [],
+            "ingredients": [{"name": "Surovina", "quantity": 100, "unit": "g", "category": "ostatni"}],
+        }
 
     @staticmethod
     def _canned(req: RecipeRequest) -> dict[str, Any]:

@@ -13,8 +13,8 @@ from ..repositories import persons as persons_repo
 from ..repositories import recipes as recipes_repo
 from ..repositories import settings as settings_repo
 from ..repositories import slots as slots_repo
-from ..schemas import MAIN_PROTEINS, MEAL_TYPES, RecipeRequest
-from ..services import batch, nutrition
+from ..schemas import MAIN_PROTEINS, MEAL_TYPES, RecipeIn, RecipeRequest
+from ..services import batch, importer, nutrition
 from ..services.cookbook import (
     RecipeFilter,
     filter_recipes,
@@ -117,6 +117,41 @@ async def cookbook_ai(
         return render(request, "_ai_error.html", headers=toast(str(exc), "error"))
     with db.connection() as conn:
         recipe_id = recipes_repo.create(conn, draft, status="draft", source="ai")
+    return hx_redirect(request, f"/cookbook/{recipe_id}/edit")
+
+
+MAX_IMPORT_TEXT = 20_000
+
+
+@router.post("/cookbook/import")
+async def cookbook_import(
+    request: Request,
+    url: str = Form(""),
+    text: str = Form(""),
+    meal_type: str = Form(""),
+):
+    """A recipe the user already knows: from a link or pasted text, via AI, into the editor."""
+    llm = request.app.state.llm
+    if llm is None:
+        return render(request, "_ai_error.html", headers=toast("Import potřebuje AI (chybí API klíč).", "error"))
+    url, text = url.strip(), text.strip()
+    if bool(url) == bool(text):
+        return render(request, "_ai_error.html", headers=toast("Vložte buď odkaz, nebo text receptu.", "error"))
+    if len(text) > MAX_IMPORT_TEXT:
+        return render(request, "_ai_error.html", headers=toast("Text je příliš dlouhý.", "error"))
+    try:
+        source = text if text else importer.page_to_text(
+            await importer.fetch_page(request.app.state.http, url, request.app.state.url_resolver)
+        )
+        if len(source) < 40:
+            raise importer.ImportFailed("Na stránce se nenašel žádný recept.")
+        draft = await llm.extract_recipe(source, meal_type if meal_type in MEAL_TYPES else None)
+    except (importer.ImportFailed, LLMError) as exc:
+        return render(request, "_ai_error.html", headers=toast(str(exc), "error"))
+    data = draft.model_dump()
+    data["notes"] = f"Zdroj: {url}" if url else ""
+    with request.app.state.db.connection() as conn:
+        recipe_id = recipes_repo.create(conn, RecipeIn(**data), status="draft", source="ai")
     return hx_redirect(request, f"/cookbook/{recipe_id}/edit")
 
 

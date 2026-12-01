@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import Any, Optional
 
 import httpx
 
@@ -56,7 +56,7 @@ class ChatCompletionsClient(LLMClient):
         async with httpx.AsyncClient() as client:
             return await client.post(self.url, json=payload, headers=headers, timeout=TIMEOUT_S)
 
-    async def _complete(self, messages: list[dict[str, str]], req: RecipeRequest) -> str:
+    async def _complete(self, messages: list[dict[str, str]], req: Optional[RecipeRequest]) -> str:
         try:
             resp = await self._post(self._payload(messages))
         except httpx.TimeoutException:

@@ -21,6 +21,7 @@ from .ha import create_ha_client
 from .ha.client import HAClient
 from .ha.sync import HASync
 from .services.autoplan import AutoPlanner
+from .services.importer import default_resolver
 from .middleware import IngressMiddleware, SecurityHeadersMiddleware, SyncTriggerMiddleware
 from .photos import PhotoStore
 from .routes import cookbook, planner, settings, shopping
@@ -108,6 +109,7 @@ def create_app(config: Config | None = None, ha_client: Optional[HAClient] = Non
     app.state.llm = None
     app.state.ha_sync = None
     app.state.ha_client = None
+    app.state.url_resolver = default_resolver  # recipe import DNS check (tests override)
     app.state.auto_planner = None
     app.state.clock = Clock()
     app.state.photos = PhotoStore(config.data_dir / "photos")

@@ -116,6 +116,9 @@ mode: single
 - **Nákup** sečte suroviny vybraných dnů, vynechá základní suroviny a co máte doma a připíše
   oblíbené značky. **Zkopírovat pro Rohlik** dá text, který vložíte do AI asistenta na Rohlik.cz.
 - Bílkoviny a kalorie jsou **odhad**.
+- **Vlastní recepty:** Kuchařka → „Přidat recept, který znáte“: vložte odkaz na recept (většina
+  receptových webů funguje nejlépe) nebo zkopírovaný text. AI ho převede a otevře v editoru ke kontrole.
+  Doplněk stahuje jen veřejné weby, nikdy adresy z domácí sítě.
 - **Hodnocení:** v menu ⋯ u jídla (nebo na stránce receptu) dejte hvězdičky, ★ oblíbené nebo
   **Nechceme**. Oblíbené a dobře hodnocené recepty plánovač vybírá častěji, špatně hodnocené
   méně často a „Nechceme“ už nikdy. Vrátit je jde v Kuchařce (filtr „Nechceme“).
