@@ -181,7 +181,7 @@ def test_upgrade_keeps_recipes_ingredients_and_plan(tmp_path, monkeypatch):
     path = _v2_database(tmp_path, monkeypatch)
     database = init_db(path)
     with database.connection() as conn:
-        assert db_module.current_version(conn) == 3
+        assert db_module.current_version(conn) == len(db_module._migrations())
         recipe = recipes_repo.get(conn, 7)
         assert recipe.title == "Moje guláš" and [i.name for i in recipe.ingredients] == ["Hovězí"]
         slots = slots_repo.list_range(conn, date(2026, 6, 8), date(2026, 6, 9))

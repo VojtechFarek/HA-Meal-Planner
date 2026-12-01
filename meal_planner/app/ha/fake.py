@@ -12,6 +12,7 @@ class FakeHAClient(HAClient):
     def __init__(self, time_zone: str = "Europe/Prague", slug: str = "local_meal_planner") -> None:
         self.states: dict[str, dict[str, Any]] = {}
         self.calls: list[tuple[str, Any]] = []
+        self.service_calls: list[tuple[str, str, dict[str, Any]]] = []
         self.time_zone = time_zone
         self.slug = slug
         self.fail = False  # simulate HA being down
@@ -24,6 +25,11 @@ class FakeHAClient(HAClient):
         self.calls.append(("set_state", entity_id))
         self._check()
         self.states[entity_id] = {"state": state, "attributes": copy.deepcopy(attributes)}
+
+    async def call_service(self, domain: str, service: str, data: dict[str, Any]) -> None:
+        self.calls.append(("call_service", f"{domain}.{service}"))
+        self._check()
+        self.service_calls.append((domain, service, copy.deepcopy(data)))
 
     async def get_config(self) -> dict[str, Any]:
         self.calls.append(("get_config", None))

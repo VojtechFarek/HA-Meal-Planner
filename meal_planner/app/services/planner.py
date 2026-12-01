@@ -41,6 +41,7 @@ PENALTY_RECIPE_USE_NEARBY = 0.75  # breakfast/snack repeats within +-3 days
 PENALTY_TAG_OVERLAP = 0.5
 BONUS_FAVORITE = 1.0
 BONUS_GOOD_RATING = 1.0
+PENALTY_BAD_RATING = 2.0  # rating 1-2
 BONUS_BATCH_ON_COOKING_DAY = 2.5
 JITTER = 0.5
 
@@ -77,7 +78,8 @@ class PlanState:
         recipes.update(recipes_repo.get_many(conn, (s.recipe_id for s in loaded if s.recipe_id not in recipes)))
         candidates: dict[str, list[Recipe]] = {"breakfast": [], "snack": [], "main": [], "light": []}
         for recipe in saved:
-            candidates[recipe.meal_type].append(recipe)
+            if not recipe.hidden:  # "Nechceme": never planned again
+                candidates[recipe.meal_type].append(recipe)
         return cls(
             persons=persons_repo.list_persons(conn),
             settings=settings,
@@ -226,6 +228,8 @@ def score(state: PlanState, day: date, slot_type: str, recipe: Recipe) -> float:
         value += BONUS_FAVORITE
     if recipe.rating is not None and recipe.rating >= 4:
         value += BONUS_GOOD_RATING
+    if recipe.rating is not None and recipe.rating <= 2:
+        value -= PENALTY_BAD_RATING
     return value
 
 

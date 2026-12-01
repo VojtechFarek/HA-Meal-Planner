@@ -20,6 +20,7 @@ from .clock import Clock
 from .ha import create_ha_client
 from .ha.client import HAClient
 from .ha.sync import HASync
+from .services.autoplan import AutoPlanner
 from .middleware import IngressMiddleware, SecurityHeadersMiddleware, SyncTriggerMiddleware
 from .photos import PhotoStore
 from .routes import cookbook, planner, settings, shopping
@@ -76,9 +77,19 @@ def create_app(config: Config | None = None, ha_client: Optional[HAClient] = Non
                 if client is not None:  # None: no token, sensors disabled (logged)
                     app.state.ha_sync = HASync(app.state.db, client, app.state.clock)
                     ha_task = asyncio.create_task(app.state.ha_sync.run_forever())
+                app.state.ha_client = client
+                app.state.auto_planner = AutoPlanner(
+                    app.state.db,
+                    llm_getter=lambda: app.state.llm,
+                    ha_client=client,
+                    clock=app.state.clock,
+                    url_getter=lambda: (app.state.ha_sync.ingress_url or "") if app.state.ha_sync else "",
+                )
+                plan_task = asyncio.create_task(app.state.auto_planner.run_forever())
                 try:
                     yield
                 finally:
+                    plan_task.cancel()
                     if ha_task is not None:
                         ha_task.cancel()
                         app.state.ha_sync.cancel()
@@ -96,6 +107,8 @@ def create_app(config: Config | None = None, ha_client: Optional[HAClient] = Non
     app.state.config = config
     app.state.llm = None
     app.state.ha_sync = None
+    app.state.ha_client = None
+    app.state.auto_planner = None
     app.state.clock = Clock()
     app.state.photos = PhotoStore(config.data_dir / "photos")
 

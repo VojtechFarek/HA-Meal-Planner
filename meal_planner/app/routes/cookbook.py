@@ -47,7 +47,7 @@ def _filter_from_query(request: Request) -> RecipeFilter:
         min_protein=_float(q.get("min_protein")),
         max_time=int(max_time) if max_time is not None else None,
         favorites=q.get("favorites") == "on",
-        status=status if status in ("saved", "draft") else "",
+        status=status if status in ("saved", "draft", "hidden") else "",
     )
 
 
@@ -189,6 +189,40 @@ def publish_recipe(request: Request, recipe_id: int):
     with request.app.state.db.connection() as conn:
         _get_or_404(conn, recipe_id)
         recipes_repo.set_status(conn, recipe_id, "saved")
+    return hx_redirect(request, f"/cookbook/{recipe_id}")
+
+
+def _rating(value: str):
+    """'1'..'5' -> int, '' or '0' -> None (clear). Anything else -> 422."""
+    value = (value or "").strip()
+    if value in ("", "0"):
+        return None
+    if value.isdigit() and 1 <= int(value) <= 5:
+        return int(value)
+    raise HTTPException(422)
+
+
+@router.post("/cookbook/{recipe_id:int}/rate")
+def rate_recipe(request: Request, recipe_id: int, rating: str = Form("")):
+    with request.app.state.db.connection() as conn:
+        _get_or_404(conn, recipe_id)
+        recipes_repo.set_rating(conn, recipe_id, _rating(rating))
+    return hx_redirect(request, f"/cookbook/{recipe_id}")
+
+
+@router.post("/cookbook/{recipe_id:int}/favorite")
+def toggle_favorite(request: Request, recipe_id: int):
+    with request.app.state.db.connection() as conn:
+        recipe = _get_or_404(conn, recipe_id)
+        recipes_repo.set_favorite(conn, recipe_id, not recipe.is_favorite)
+    return hx_redirect(request, f"/cookbook/{recipe_id}")
+
+
+@router.post("/cookbook/{recipe_id:int}/hidden")
+def set_hidden(request: Request, recipe_id: int, hidden: str = Form("1")):
+    with request.app.state.db.connection() as conn:
+        _get_or_404(conn, recipe_id)
+        recipes_repo.set_hidden(conn, recipe_id, hidden == "1")
     return hx_redirect(request, f"/cookbook/{recipe_id}")
 
 

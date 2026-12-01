@@ -5,12 +5,15 @@ from __future__ import annotations
 from typing import Any
 
 from fastapi import APIRouter, Form, Request
+from fastapi.responses import Response
 from pydantic import ValidationError
 
 from ..repositories import persons as persons_repo
 from ..repositories import settings as settings_repo
 from ..repositories import staples as staples_repo
-from ..schemas import INGREDIENT_CATEGORIES, SLOT_TYPES, HouseholdSettings, Person
+from ..ha.client import HAError
+from ..schemas import INGREDIENT_CATEGORIES, NOTIFY_SERVICE_RE, SLOT_TYPES, HouseholdSettings, Person
+from ..services.autoplan import send_notification
 from ..services import nutrition
 from ..web import render, toast
 
@@ -79,6 +82,8 @@ def _settings_error(exc: ValidationError) -> str:
     text = str(exc)
     if "slot_protein_share" in text and "add up" in text:
         return "Podíly bílkovin musí dát dohromady 100 %."
+    if "notify_service" in text:
+        return "Služba pro upozornění musí vypadat jako notify.mobile_app_telefon."
     return "Některá hodnota je mimo povolený rozsah, nic se neuložilo."
 
 
@@ -155,6 +160,36 @@ async def save_planning(request: Request):
         "order_warning_days": warn_days,
     })
     return _section(request, "_planning_settings.html", errors=errors, headers=SAVED)
+
+
+# --- Auto-plan -------------------------------------------------------------------------------
+
+@router.post("/settings/autoplan")
+async def save_autoplan(request: Request):
+    form = await request.form()
+    errors = _update_settings(request, {
+        "auto_plan_enabled": form.get("auto_plan_enabled") == "on",
+        "auto_plan_weekday": _num(form.get("auto_plan_weekday")),
+        "auto_plan_hour": _num(form.get("auto_plan_hour")),
+        "notify_service": (form.get("notify_service") or "").strip(),
+    })
+    return _section(request, "_autoplan_settings.html", errors=errors, headers=SAVED)
+
+
+@router.post("/settings/notify-test")
+async def notify_test(request: Request, notify_service: str = Form("")):
+    service = notify_service.strip()
+    if not NOTIFY_SERVICE_RE.match(service):
+        return Response(headers=toast("Zadejte službu ve tvaru notify.mobile_app_telefon.", "error"))
+    sync = request.app.state.ha_sync
+    url = (sync.ingress_url or "") if sync else ""
+    try:
+        await send_notification(
+            request.app.state.ha_client, service, "Jídelníček", "Zkušební upozornění: funguje to.", url
+        )
+    except (HAError, ValueError) as exc:
+        return Response(headers=toast(f"Upozornění se nepodařilo poslat ({exc}).", "error"))
+    return Response(headers=toast("Upozornění odesláno. Přišlo do mobilu?"))
 
 
 # --- Brands ----------------------------------------------------------------------------------------

@@ -116,6 +116,13 @@ mode: single
 - **Nákup** sečte suroviny vybraných dnů, vynechá základní suroviny a co máte doma a připíše
   oblíbené značky. **Zkopírovat pro Rohlik** dá text, který vložíte do AI asistenta na Rohlik.cz.
 - Bílkoviny a kalorie jsou **odhad**.
+- **Hodnocení:** v menu ⋯ u jídla (nebo na stránce receptu) dejte hvězdičky, ★ oblíbené nebo
+  **Nechceme**. Oblíbené a dobře hodnocené recepty plánovač vybírá častěji, špatně hodnocené
+  méně často a „Nechceme“ už nikdy. Vrátit je jde v Kuchařce (filtr „Nechceme“).
+- **Automatické plánování** (Nastavení → Automaticky): ve zvolený den a hodinu (výchozí neděle 18:00)
+  doplní příští týden a pošle upozornění do mobilu. Službu najdete ve Vývojářské nástroje → Akce
+  (`notify.mobile_app_…`). Tlačítkem „Poslat zkušební upozornění“ si ji ověříte. Když doplněk v tu
+  dobu neběží, naplánuje týden po spuštění, pokud od té doby neuplynulo víc než 12 hodin.
 
 ## Kontrola na skutečném Home Assistantu
 
@@ -141,3 +148,7 @@ Po instalaci nebo aktualizaci projděte:
 13. **Záloha:** částečná záloha doplňku obsahuje `/data/mealplanner.db` a složku `photos`.
 14. **Bezpečnostní hlavičky:** v konzoli prohlížeče (F12) nejsou chyby „Content Security Policy“
     a panel se v Home Assistantu zobrazí (ne prázdný rámec).
+15. **Zkušební upozornění:** Nastavení → Automaticky → „Poslat zkušební upozornění“ dorazí do mobilu
+    a klepnutím se otevře Jídelníček.
+16. **Automatické plánování:** po nastaveném čase je příští týden doplněný a přišlo upozornění
+    (v logu doplňku `Auto-planning the week of …`).

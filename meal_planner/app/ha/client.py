@@ -27,6 +27,9 @@ class HAClient(ABC):
     async def get_config(self) -> dict[str, Any]: ...
 
     @abstractmethod
+    async def call_service(self, domain: str, service: str, data: dict[str, Any]) -> None: ...
+
+    @abstractmethod
     async def get_addon_info(self) -> dict[str, Any]: ...
 
 
@@ -60,6 +63,9 @@ class SupervisorHAClient(HAClient):
 
     async def get_config(self) -> dict[str, Any]:
         return await self._request("GET", f"{CORE_API}/config")
+
+    async def call_service(self, domain: str, service: str, data: dict[str, Any]) -> None:
+        await self._request("POST", f"{CORE_API}/services/{domain}/{service}", json=data)
 
     async def get_addon_info(self) -> dict[str, Any]:
         body = await self._request("GET", ADDON_INFO_URL)

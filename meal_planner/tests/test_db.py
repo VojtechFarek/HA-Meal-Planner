@@ -41,7 +41,7 @@ def test_fresh_db_is_seeded(database):
             ("Osoba 1", 160, 1.2),
             ("Osoba 2", 110, 0.8),
         ]
-        assert db_module.current_version(conn) == 3
+        assert db_module.current_version(conn) == len(db_module._migrations())
         statuses = {r[0] for r in conn.execute("SELECT DISTINCT status || '/' || source FROM recipes")}
         assert statuses == {"saved/seed"}
 
@@ -55,7 +55,7 @@ def test_rerun_does_not_duplicate(tmp_path):
     init_db(path)
     with sqlite3.connect(path) as conn:
         assert _counts(conn) == before
-        assert conn.execute("SELECT COUNT(*) FROM schema_version").fetchone()[0] == 3
+        assert conn.execute("SELECT COUNT(*) FROM schema_version").fetchone()[0] == len(db_module._migrations())
 
 
 def test_no_seed_when_recipes_exist(tmp_path):

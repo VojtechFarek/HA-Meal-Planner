@@ -46,3 +46,20 @@ def save(conn: sqlite3.Connection, settings: HouseholdSettings) -> None:
             "ON CONFLICT (key) DO UPDATE SET value_json = excluded.value_json",
             (key, json.dumps(value, ensure_ascii=False)),
         )
+
+
+# --- Internal state (keys starting with "_", never part of HouseholdSettings) ---------
+
+def get_internal(conn: sqlite3.Connection, key: str):
+    assert key.startswith("_")
+    row = conn.execute("SELECT value_json FROM settings WHERE key = ?", (key,)).fetchone()
+    return json.loads(row[0]) if row else None
+
+
+def set_internal(conn: sqlite3.Connection, key: str, value) -> None:
+    assert key.startswith("_")
+    conn.execute(
+        "INSERT INTO settings (key, value_json) VALUES (?, ?) "
+        "ON CONFLICT (key) DO UPDATE SET value_json = excluded.value_json",
+        (key, json.dumps(value, ensure_ascii=False)),
+    )

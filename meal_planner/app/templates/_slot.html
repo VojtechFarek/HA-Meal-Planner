@@ -26,6 +26,23 @@
         {% if is_main %}
         <button class="menu-item" hx-get="{{ url }}/leftover" hx-target="#modal">Zbytky z dřívějška…</button>
         {% endif %}
+        {% if v.recipe %}
+        <div class="border-t border-stone-100 px-3 py-1.5">
+          <span class="block text-xs text-stone-500">Jak vám chutnalo?</span>
+          <div class="flex gap-1">
+            {% for n in range(1, 6) %}
+            <button class="text-lg leading-none {{ 'text-amber-500' if v.recipe.rating and n <= v.recipe.rating else 'text-stone-400' }}"
+                    hx-post="{{ url }}/rate" hx-vals='{"rating": {{ n }}}' hx-target="#week" hx-swap="outerHTML"
+                    aria-label="Hodnocení {{ n }} z 5">★</button>
+            {% endfor %}
+          </div>
+        </div>
+        <button class="menu-item" hx-post="{{ url }}/favorite" hx-target="#week" hx-swap="outerHTML">
+          {{ "Odebrat z oblíbených" if v.recipe.is_favorite else "★ Přidat do oblíbených" }}
+        </button>
+        <button class="menu-item text-red-700" hx-post="{{ url }}/hide" hx-target="#week" hx-swap="outerHTML"
+                hx-confirm="Nechceme: „{{ v.recipe.title }}“ se už nebude plánovat a toto jídlo{{ ' i jeho zbytky' if v.leftovers }} se vyprázdní. Pokračovat?">Nechceme</button>
+        {% endif %}
         {% if v.slot %}
         <button class="menu-item text-red-700" hx-post="{{ url }}/clear" hx-target="#week" hx-swap="outerHTML"
                 {% if confirm %}hx-confirm="{{ confirm }}"{% endif %}>Vyčistit</button>
