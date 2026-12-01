@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests (Python 3.12)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: meal_planner/requirements-dev.txt
+      - run: pip install -r meal_planner/requirements-dev.txt
+      - run: python -m pytest -q
+        working-directory: meal_planner
+
+  css:
+    name: CSS is up to date
+    runs-on: ubuntu-latest
+    env:
+      TAILWIND_VERSION: v4.3.5
+      TAILWIND_SHA256: e47695cee3f0d90623a91f3939b08bdee610eb5ad99340adff9d4145b284d6cc
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download Tailwind standalone CLI (checksum pinned)
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/tailwindcss" \
+            "https://github.com/tailwindlabs/tailwindcss/releases/download/${TAILWIND_VERSION}/tailwindcss-linux-x64"
+          echo "${TAILWIND_SHA256}  $RUNNER_TEMP/tailwindcss" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/tailwindcss"
+      - name: Rebuild app.css
+        run: '"$RUNNER_TEMP/tailwindcss" -i tailwind/input.css -o meal_planner/app/static/app.css --minify'
+      - name: Fail if the committed CSS is stale
+        run: |
+          if ! git diff --quiet -- meal_planner/app/static/app.css; then
+            echo "::error::meal_planner/app/static/app.css is out of date. Rebuild it with the Tailwind CLI (see README) and commit it."
+            exit 1
+          fi
+
+  docker:
+    name: Docker build (${{ matrix.arch }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            platform: linux/amd64
+          - arch: aarch64
+            platform: linux/arm64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build the add-on image (not pushed)
+        env:
+          ARCH: ${{ matrix.arch }}
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          base=$(awk -v arch="$ARCH" '$1 == arch":" {print $2}' meal_planner/build.yaml)
+          test -n "$base" || { echo "::error::No base image for $ARCH in build.yaml"; exit 1; }
+          echo "Base image: $base"
+          docker buildx build --platform "$PLATFORM" --build-arg "BUILD_FROM=$base" \
+            --tag "meal_planner:ci-$ARCH" meal_planner
