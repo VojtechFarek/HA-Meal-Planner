@@ -3,24 +3,24 @@
 {% set url = base ~ "/planner/slot/" ~ day.isoformat() ~ "/" ~ slot_type %}
 {% set confirm = leftovers_confirm(leftovers) %}
 {% call modal("Zbytky na: " ~ slot_name(day, slot_type)) %}
-  <p class="mb-3 text-sm text-stone-600">
+  <p class="mb-3 text-sm text-muted">
     Vyberte jídlo uvařené do zásoby (nejvýše {{ max_days }} dny předem). Nakoupí se pro něj víc a tady se už nic nevaří.
   </p>
   {% if sources %}
-  <ul class="divide-y divide-stone-100">
+  <ul class="divide-y divide-line">
     {% for slot, recipe in sources %}
     <li>
-      <button class="w-full rounded-lg px-2 py-2 text-left hover:bg-stone-50"
+      <button class="w-full rounded-lg px-2 py-2 text-left hover:bg-fg/5"
               hx-post="{{ url }}/leftover" hx-vals='{"source_slot_id": {{ slot.id }}}'
               hx-target="#week" hx-swap="outerHTML" {% if confirm %}hx-confirm="{{ confirm }}"{% endif %}>
         <span class="block font-medium">{{ recipe.title }}</span>
-        <span class="text-xs text-stone-500">Uvařeno: {{ slot_name(slot.date, slot.slot_type) }}</span>
+        <span class="text-xs text-muted">Uvařeno: {{ slot_name(slot.date, slot.slot_type) }}</span>
       </button>
     </li>
     {% endfor %}
   </ul>
   {% else %}
-  <p class="text-sm text-stone-500">
+  <p class="text-sm text-muted">
     V posledních {{ max_days }} dnech není naplánované žádné jídlo vhodné do zásoby. Takové recepty mají v kuchařce označení „do zásoby“.
   </p>
   {% endif %}

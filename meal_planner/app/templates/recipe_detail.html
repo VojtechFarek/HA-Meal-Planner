@@ -2,10 +2,10 @@
 {% block title %}{{ recipe.title }}{% endblock %}
 {% block content %}
 {% set r = recipe %}
-<a href="{{ base }}/cookbook" class="text-sm text-stone-500 hover:text-emerald-700">‹ Kuchařka</a>
+<a href="{{ base }}/cookbook" class="inline-flex items-center gap-1 text-sm text-muted hover:text-primary-fg">{{ icon("back", "size-4") }}Kuchařka</a>
 
 <div class="mt-2 mb-4 flex flex-wrap items-start gap-3">
-  <h1 class="flex-1 text-2xl font-semibold">{{ r.title }}{% if r.is_favorite %} <span class="text-amber-500" title="Oblíbené">★</span>{% endif %}</h1>
+  <h1 class="flex-1 text-2xl font-semibold">{{ r.title }}{% if r.is_favorite %} <span class="text-warning" title="Oblíbené">★</span>{% endif %}</h1>
   <div class="flex flex-wrap gap-2">
     {% if r.status == "draft" %}
     <button class="btn-primary" hx-post="{{ base }}/cookbook/{{ r.id }}/publish">Uložit do kuchařky</button>
@@ -18,34 +18,34 @@
 </div>
 
 {% if r.hidden %}
-<p class="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+<p class="mb-4 note-danger">
   Tento recept máte označený „Nechceme“: plánovač ho nepoužije a v nabídce receptů se neukáže.
 </p>
 {% endif %}
 
 {% if r.status == "draft" %}
-<p class="mb-4 rounded-lg border border-violet-200 bg-violet-50 p-3 text-sm text-violet-900">
+<p class="mb-4 note-accent">
   Toto je koncept od AI. Plánovač ho nepoužije jako recept z kuchařky, dokud ho neuložíte. Neuložené koncepty, které nejsou v plánu, se po 14 dnech smažou.
 </p>
 {% endif %}
 
 <div class="mb-6 flex flex-wrap gap-2 text-sm">
-  <span class="badge bg-stone-100 text-stone-700">{{ MEAL_TYPE_LABELS[r.meal_type] }}</span>
-  <span class="badge bg-stone-100 text-stone-700">{{ MAIN_PROTEIN_LABELS[r.main_protein] }}</span>
-  <span class="badge bg-stone-100 text-stone-700">{{ r.servings }} porce</span>
-  <span class="badge bg-stone-100 text-stone-700">Příprava {{ r.prep_time_mins }} min · vaření {{ r.cook_time_mins }} min</span>
-  {% if r.batch_friendly %}<span class="badge bg-sky-100 text-sky-800">Do zásoby</span>{% endif %}
-  {% if r.portable %}<span class="badge bg-teal-100 text-teal-800">S sebou</span>{% endif %}
-  {% if r.is_fresh_meat_fish %}<span class="badge bg-rose-100 text-rose-800">Čerstvé maso/ryby</span>{% endif %}
-  {% if r.rating %}<span class="badge bg-amber-50 text-amber-800">Hodnocení {{ r.rating }}/5</span>{% endif %}
-  {% for tag in r.tags %}<span class="badge bg-emerald-50 text-emerald-800">{{ tag }}</span>{% endfor %}
+  <span class="badge badge-neutral">{{ MEAL_TYPE_LABELS[r.meal_type] }}</span>
+  <span class="badge badge-neutral">{{ MAIN_PROTEIN_LABELS[r.main_protein] }}</span>
+  <span class="badge badge-neutral">{{ r.servings }} porce</span>
+  <span class="badge badge-neutral">Příprava {{ r.prep_time_mins }} min · vaření {{ r.cook_time_mins }} min</span>
+  {% if r.batch_friendly %}<span class="badge badge-info">Do zásoby</span>{% endif %}
+  {% if r.portable %}<span class="badge badge-success">S sebou</span>{% endif %}
+  {% if r.is_fresh_meat_fish %}<span class="badge badge-danger">Čerstvé maso/ryby</span>{% endif %}
+  {% if r.rating %}<span class="badge badge-warning">Hodnocení {{ r.rating }}/5</span>{% endif %}
+  {% for tag in r.tags %}<span class="badge badge-success">{{ tag }}</span>{% endfor %}
 </div>
 
 <div class="mb-6 flex flex-wrap items-center gap-3 text-sm">
-  <span class="text-stone-500">Jak vám chutnalo?</span>
+  <span class="text-muted">Jak vám chutnalo?</span>
   <span class="flex gap-1">
     {% for n in range(1, 6) %}
-    <button class="text-lg leading-none {{ 'text-amber-500' if r.rating and n <= r.rating else 'text-stone-400' }}"
+    <button class="text-lg leading-none {{ 'text-warning' if r.rating and n <= r.rating else 'text-muted' }}"
             hx-post="{{ base }}/cookbook/{{ r.id }}/rate" hx-vals='{"rating": "{{ n }}"}' aria-label="Hodnocení {{ n }} z 5">★</button>
     {% endfor %}
   </span>
@@ -58,18 +58,18 @@
   {% if r.hidden %}
   <button class="btn-secondary" hx-post="{{ base }}/cookbook/{{ r.id }}/hidden" hx-vals='{"hidden": "0"}'>Zase plánovat</button>
   {% else %}
-  <button class="btn-ghost text-red-700" hx-post="{{ base }}/cookbook/{{ r.id }}/hidden" hx-vals='{"hidden": "1"}'
+  <button class="btn-ghost text-error-fg" hx-post="{{ base }}/cookbook/{{ r.id }}/hidden" hx-vals='{"hidden": "1"}'
           hx-confirm="Nechceme: „{{ r.title }}“ se už nebude plánovat. Pokračovat?">Nechceme</button>
   {% endif %}
 </div>
 
 <div class="grid gap-6 md:grid-cols-3">
   <section class="md:col-span-1">
-    <div class="mb-4 overflow-hidden rounded-xl border border-stone-200 bg-white">
+    <div class="mb-4 overflow-hidden card">
       {% if photo_version %}
       <img src="{{ base }}/photos/{{ r.id }}?v={{ photo_version }}" alt="{{ r.title }}" class="aspect-[4/3] w-full object-cover">
       {% else %}
-      <div class="flex aspect-[4/3] w-full items-center justify-center bg-stone-100 text-7xl" aria-hidden="true">{{ PROTEIN_ICONS[r.main_protein] }}</div>
+      <div class="flex aspect-[4/3] w-full items-center justify-center bg-surface-2 text-7xl" aria-hidden="true">{{ PROTEIN_ICONS[r.main_protein] }}</div>
       {% endif %}
       <div class="flex flex-wrap items-center gap-2 p-2 text-sm">
         <label class="btn-secondary cursor-pointer">
@@ -77,27 +77,27 @@
           <input type="file" accept="image/*" class="sr-only" data-photo-upload="{{ base }}/cookbook/{{ r.id }}/photo">
         </label>
         {% if photo_version %}
-        <button class="btn-ghost text-red-700" hx-post="{{ base }}/cookbook/{{ r.id }}/photo/delete" hx-confirm="Smazat fotku?">Smazat fotku</button>
+        <button class="btn-ghost text-error-fg" hx-post="{{ base }}/cookbook/{{ r.id }}/photo/delete" hx-confirm="Smazat fotku?">Smazat fotku</button>
         {% endif %}
-        <span class="photo-busy hidden text-stone-500"><span class="spinner mr-1"></span>Nahrávám…</span>
+        <span class="photo-busy hidden text-muted"><span class="spinner mr-1"></span>Nahrávám…</span>
       </div>
     </div>
 
-    <div class="mb-4 rounded-xl border border-stone-200 bg-white p-4 text-sm">
+    <div class="mb-4 card p-4 text-sm">
       <h2 class="mb-2 font-medium">Na porci (odhad)</h2>
       <p>{{ r.protein_per_serving_g|num }} g bílkovin · {{ r.calories_per_serving }} kcal</p>
-      <ul class="mt-2 text-stone-600">
+      <ul class="mt-2 text-muted">
         {% for p in persons %}
         <li>{{ p.name }} ({{ p.portion_factor|num(2) }}×): {{ (r.protein_per_serving_g * p.portion_factor)|num }} g bílkovin</li>
         {% endfor %}
       </ul>
     </div>
 
-    <div class="rounded-xl border border-stone-200 bg-white p-4 text-sm">
+    <div class="card p-4 text-sm">
       <h2 class="mb-2 font-medium">Suroviny ({{ r.servings }} porce)</h2>
       <ul class="space-y-1">
         {% for i in r.ingredients %}
-        <li class="flex justify-between gap-2"><span>{{ i.name }}</span><span class="whitespace-nowrap text-stone-500">{{ i.quantity|num }} {{ i.unit }}</span></li>
+        <li class="flex justify-between gap-2"><span>{{ i.name }}</span><span class="whitespace-nowrap text-muted">{{ i.quantity|num }} {{ i.unit }}</span></li>
         {% endfor %}
       </ul>
     </div>
@@ -105,7 +105,7 @@
 
   <section class="md:col-span-2">
     {% if r.advance_prep %}
-    <div class="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+    <div class="mb-4 note-warning">
       <h2 class="mb-2 font-medium">Připravit předem</h2>
       <ul class="list-disc pl-5">
         {% for p in r.advance_prep %}<li>{{ p.action }} ({{ p.hours_before }} h předem)</li>{% endfor %}
@@ -113,13 +113,13 @@
     </div>
     {% endif %}
 
-    <div class="rounded-xl border border-stone-200 bg-white p-4">
+    <div class="card p-4">
       <h2 class="mb-2 font-medium">Postup</h2>
       <div class="whitespace-pre-line text-sm leading-relaxed">{{ r.instructions or "Postup zatím chybí." }}</div>
     </div>
 
     {% if r.notes %}
-    <div class="mt-4 rounded-xl border border-stone-200 bg-white p-4">
+    <div class="mt-4 card p-4">
       <h2 class="mb-2 font-medium">Poznámky</h2>
       <div class="whitespace-pre-line text-sm">{{ r.notes }}</div>
     </div>

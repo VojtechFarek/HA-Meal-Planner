@@ -1,8 +1,8 @@
-<form id="persons-settings" class="space-y-3 rounded-xl border border-stone-200 bg-white p-4"
+<form id="persons-settings" class="space-y-3 card p-4"
       hx-post="{{ base }}/settings/persons" hx-target="this" hx-swap="outerHTML">
   <h2 class="font-medium">Osoby</h2>
   {% include "_settings_errors.html" %}
-  <p class="text-xs text-stone-500">Oba jíte stejné jídlo, jen v jiné porci. Porce 1,2 znamená o 20 % víc než základní porce receptu.</p>
+  <p class="text-xs text-muted">Oba jíte stejné jídlo, jen v jiné porci. Porce 1,2 znamená o 20 % víc než základní porce receptu.</p>
   {% for p in persons %}
   <div class="grid gap-3 sm:grid-cols-3">
     <label class="field">Jméno

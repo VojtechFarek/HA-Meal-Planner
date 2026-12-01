@@ -1,0 +1,12 @@
+{# Stored per device in the browser (static/theme.js), so nothing is sent to the server. #}
+<section id="appearance-settings" class="card space-y-3 p-4">
+  <h2 class="font-medium">Vzhled na tomto zařízení</h2>
+  <div class="flex flex-wrap gap-2" role="radiogroup" aria-label="Vzhled">
+    <button type="button" class="chip" data-theme-choice="auto" role="radio">{{ icon("theme", "size-4") }}Podle Home Assistantu</button>
+    <button type="button" class="chip" data-theme-choice="light" role="radio">{{ icon("light", "size-4") }}Světlý</button>
+    <button type="button" class="chip" data-theme-choice="dark" role="radio">{{ icon("dark", "size-4") }}Tmavý</button>
+  </div>
+  <p class="text-xs text-muted">
+    „Podle Home Assistantu“ přebírá barvy i světlý/tmavý režim z vašeho motivu v HA a mění se spolu s ním.
+  </p>
+</section>

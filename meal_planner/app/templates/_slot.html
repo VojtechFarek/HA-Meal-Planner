@@ -8,12 +8,12 @@
 {% set confirm = leftovers_confirm(v.leftovers) %}
 {% set is_main = v.is_main %}
 <div id="slot-{{ v.key }}"
-     class="slot relative rounded-lg border p-2 text-sm {{ 'border-sky-200 bg-sky-50' if v.is_leftover else ('border-stone-200 bg-white' if v.recipe else 'border-dashed border-stone-300 bg-stone-50') }}">
-  <div class="flex items-center justify-between gap-1 text-xs text-stone-500">
+     class="slot relative rounded-lg border p-2 text-sm {{ 'border-info/30 bg-info/8' if v.is_leftover else ('border-line bg-surface' if v.recipe else 'border-dashed border-line bg-surface-2') }}">
+  <div class="flex items-center justify-between gap-1 text-xs text-muted">
     <span>{{ SLOT_LABELS[v.slot_type] }}</span>
     <details class="slot-menu relative">
-      <summary class="cursor-pointer rounded px-1.5 text-base leading-none text-stone-400 hover:bg-stone-100 hover:text-stone-700" aria-label="Akce">⋯</summary>
-      <div class="absolute right-0 z-30 mt-1 w-48 rounded-lg border border-stone-200 bg-white py-1 text-sm text-stone-700 shadow-lg">
+      <summary class="flex size-8 cursor-pointer items-center justify-center rounded-full text-muted hover:bg-fg/6 hover:text-fg" aria-label="Akce">{{ icon("more", "size-5") }}</summary>
+      <div class="absolute right-0 z-30 mt-1 w-48 rounded-lg border border-line bg-surface py-1 text-sm text-fg shadow-lg">
         <button class="menu-item" hx-get="{{ url }}/swap" hx-target="#modal">
           {{ "Vyměnit recept" if v.recipe else "Vybrat z kuchařky" }}
         </button>
@@ -27,11 +27,11 @@
         <button class="menu-item" hx-get="{{ url }}/leftover" hx-target="#modal">Zbytky z dřívějška…</button>
         {% endif %}
         {% if v.recipe %}
-        <div class="border-t border-stone-100 px-3 py-1.5">
-          <span class="block text-xs text-stone-500">Jak vám chutnalo?</span>
+        <div class="border-t border-line px-3 py-1.5">
+          <span class="block text-xs text-muted">Jak vám chutnalo?</span>
           <div class="flex gap-1">
             {% for n in range(1, 6) %}
-            <button class="text-lg leading-none {{ 'text-amber-500' if v.recipe.rating and n <= v.recipe.rating else 'text-stone-400' }}"
+            <button class="text-lg leading-none {{ 'text-warning' if v.recipe.rating and n <= v.recipe.rating else 'text-muted' }}"
                     hx-post="{{ url }}/rate" hx-vals='{"rating": {{ n }}}' hx-target="#week" hx-swap="outerHTML"
                     aria-label="Hodnocení {{ n }} z 5">★</button>
             {% endfor %}
@@ -40,11 +40,11 @@
         <button class="menu-item" hx-post="{{ url }}/favorite" hx-target="#week" hx-swap="outerHTML">
           {{ "Odebrat z oblíbených" if v.recipe.is_favorite else "★ Přidat do oblíbených" }}
         </button>
-        <button class="menu-item text-red-700" hx-post="{{ url }}/hide" hx-target="#week" hx-swap="outerHTML"
+        <button class="menu-item text-error-fg" hx-post="{{ url }}/hide" hx-target="#week" hx-swap="outerHTML"
                 hx-confirm="Nechceme: „{{ v.recipe.title }}“ se už nebude plánovat a toto jídlo{{ ' i jeho zbytky' if v.leftovers }} se vyprázdní. Pokračovat?">Nechceme</button>
         {% endif %}
         {% if v.slot %}
-        <button class="menu-item text-red-700" hx-post="{{ url }}/clear" hx-target="#week" hx-swap="outerHTML"
+        <button class="menu-item text-error-fg" hx-post="{{ url }}/clear" hx-target="#week" hx-swap="outerHTML"
                 {% if confirm %}hx-confirm="{{ confirm }}"{% endif %}>Vyčistit</button>
         {% endif %}
       </div>
@@ -52,27 +52,27 @@
   </div>
 
   {% if v.recipe %}
-  <a href="{{ base }}/cookbook/{{ v.recipe.id }}" class="mt-0.5 block font-medium leading-snug text-stone-900 hover:text-emerald-700"><span aria-hidden="true">{{ PROTEIN_ICONS[v.recipe.main_protein] }}</span> {{ v.recipe.title }}</a>
-  <div class="mt-1 text-xs text-stone-500">
+  <a href="{{ base }}/cookbook/{{ v.recipe.id }}" class="mt-0.5 block font-medium leading-snug text-fg hover:text-primary-fg"><span aria-hidden="true">{{ PROTEIN_ICONS[v.recipe.main_protein] }}</span> {{ v.recipe.title }}</a>
+  <div class="mt-1 text-xs text-muted">
     <span title="{% for name, g in v.protein_by_person %}{{ name }}: {{ g|num }} g{{ ', ' if not loop.last }}{% endfor %}">
       {% for name, g in v.protein_by_person %}{{ g|num(0) }}{{ " / " if not loop.last }}{% endfor %} g bílk.</span>
     {% if not v.is_leftover %}· {{ v.recipe.total_time_mins }} min{% endif %}
   </div>
   <div class="mt-1 flex flex-wrap gap-1">
     {% if v.is_leftover %}
-    <span class="badge bg-sky-100 text-sky-800" title="Uvařeno: {{ slot_name(v.source.date, v.source.slot_type) if v.source else '' }}">Zbytky</span>
+    <span class="badge badge-info" title="Uvařeno: {{ slot_name(v.source.date, v.source.slot_type) if v.source else '' }}">Zbytky</span>
     {% endif %}
     {% if v.leftovers %}
-    <span class="badge bg-sky-100 text-sky-800" title="{{ confirm }}">Vařit na {{ v.leftovers|length + 1 }}×</span>
+    <span class="badge badge-info" title="{{ confirm }}">Vařit na {{ v.leftovers|length + 1 }}×</span>
     {% endif %}
-    {% if v.recipe.portable and v.slot_type == "breakfast" %}<span class="badge bg-teal-100 text-teal-800">S sebou</span>{% endif %}
-    {% if v.recipe.status == "draft" %}<span class="badge bg-violet-100 text-violet-800">AI návrh</span>{% endif %}
-    {% if v.recipe.is_fresh_meat_fish and not v.is_leftover %}<span class="badge bg-rose-100 text-rose-800">Čerstvé maso</span>{% endif %}
+    {% if v.recipe.portable and v.slot_type == "breakfast" %}<span class="badge badge-success">S sebou</span>{% endif %}
+    {% if v.recipe.status == "draft" %}<span class="badge badge-accent">AI návrh</span>{% endif %}
+    {% if v.recipe.is_fresh_meat_fish and not v.is_leftover %}<span class="badge badge-danger">Čerstvé maso</span>{% endif %}
   </div>
   {% else %}
-  <button class="mt-1 w-full rounded py-2 text-left text-stone-400 hover:text-emerald-700" hx-get="{{ url }}/swap" hx-target="#modal">+ Vybrat</button>
+  <button class="mt-1 w-full rounded py-2 text-left text-muted hover:text-primary-fg" hx-get="{{ url }}/swap" hx-target="#modal">+ Vybrat</button>
   {% endif %}
-  <div class="htmx-indicator pointer-events-none absolute inset-0 flex items-center justify-center rounded-lg bg-white/80 text-xs text-stone-600">
+  <div class="htmx-indicator pointer-events-none absolute inset-0 flex items-center justify-center rounded-lg bg-surface/80 text-xs text-muted">
     <span class="spinner mr-2" aria-hidden="true"></span>AI pracuje…
   </div>
 </div>
