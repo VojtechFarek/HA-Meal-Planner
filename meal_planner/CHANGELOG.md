@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+- Zálohy: Home Assistant při záloze doplněk na pár sekund zastaví, aby se databáze zazálohovala
+  v konzistentním stavu.
+- Vývoj: automatické kontroly na GitHubu (testy, aktuální CSS, sestavení obrazu pro amd64 i aarch64).
+
 ## 0.2.0
 
 - Lehké večeře: v Nastavení → Vaření a chutě zvolte „Lehká / studená“. K večeři se pak plánují

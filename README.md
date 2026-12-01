@@ -51,6 +51,12 @@ with the [Tailwind standalone CLI](https://github.com/tailwindlabs/tailwindcss/r
 tailwindcss -i tailwind/input.css -o meal_planner/app/static/app.css --minify
 ```
 
+### CI
+
+Every pull request runs [.github/workflows/ci.yml](.github/workflows/ci.yml): the test suite
+(Python 3.12), a check that the committed `app.css` matches the templates, and a Docker
+build of the add-on for amd64 and aarch64. Make these required checks for `main`.
+
 ### Docker (local build)
 
 ```sh
