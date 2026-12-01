@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- Import receptů: v Kuchařce → „Přidat recept, který znáte“ vložte odkaz na recept nebo jeho text.
+  AI ho převede do češtiny a na gramy, odhadne bílkoviny a otevře ho v editoru jako koncept.
+  Stahují se jen veřejné weby (max. 2 MB), nikdy adresy z vaší domácí sítě.
+
 ## 0.3.0
 
 - Hodnocení z plánovače: hvězdičky, ★ oblíbené a „Nechceme“ přímo v menu ⋯ u jídla i na stránce

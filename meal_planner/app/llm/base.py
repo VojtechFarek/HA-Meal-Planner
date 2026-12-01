@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from abc import ABC, abstractmethod
+from typing import Callable, Optional
 
 from pydantic import ValidationError
 
@@ -90,16 +91,23 @@ class LLMClient(ABC):
         self._lock = asyncio.Lock()
 
     @abstractmethod
-    async def _complete(self, messages: list[dict[str, str]], req: RecipeRequest) -> str:
-        """Send the chat messages, return the raw JSON text. Raise LLMError on transport errors."""
+    async def _complete(self, messages: list[dict[str, str]], req: Optional[RecipeRequest]) -> str:
+        """Send the chat messages, return the raw JSON text. Raise LLMError on transport errors.
+        `req` is None for imports (the mock uses it to pick a canned answer)."""
 
-    async def generate_recipe(self, req: RecipeRequest) -> RecipeDraft:
+    async def _run(
+        self,
+        messages: list[dict[str, str]],
+        req: Optional[RecipeRequest],
+        parse: Callable[[str], RecipeDraft],
+        failure: str,
+    ) -> RecipeDraft:
+        """Call the model, validate, and retry once with the errors fed back."""
         async with self._lock:
-            messages = prompts.build_messages(req)
             for attempt in (1, 2):
                 content = await self._complete(messages, req)
                 try:
-                    return parse_draft(content, req)
+                    return parse(content)
                 except ValidationError as exc:
                     error = _format_validation_error(exc)
                 except DraftRejected as exc:
@@ -110,4 +118,25 @@ class LLMClient(ABC):
                     {"role": "assistant", "content": content},
                     prompts.retry_message(error),
                 ]
-            raise LLMError("AI vrátila neplatný recept. Zkuste to prosím znovu nebo upravte zadání.")
+            raise LLMError(failure)
+
+    async def generate_recipe(self, req: RecipeRequest) -> RecipeDraft:
+        return await self._run(
+            prompts.build_messages(req), req, lambda content: parse_draft(content, req),
+            "AI vrátila neplatný recept. Zkuste to prosím znovu nebo upravte zadání.",
+        )
+
+    async def extract_recipe(self, source_text: str, meal_type: Optional[str] = None) -> RecipeDraft:
+        """Turn a recipe the user brought (pasted text or a web page) into a draft.
+        Only the schema is enforced: the user chose this dish, so no protein or taste rules."""
+
+        def parse(content: str) -> RecipeDraft:
+            draft = RecipeDraft.model_validate_json(content)
+            if meal_type and draft.meal_type != meal_type:
+                draft = draft.model_copy(update={"meal_type": meal_type})
+            return draft
+
+        return await self._run(
+            prompts.build_import_messages(source_text, meal_type), None, parse,
+            "Z textu se nepodařilo vyčíst recept. Zkontrolujte, že obsahuje suroviny a postup.",
+        )
