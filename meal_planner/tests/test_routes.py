@@ -181,7 +181,8 @@ def test_ai_slot_without_ai(client):
 
 def test_ai_actions_hidden_without_ai(client, tmp_path):
     assert "Navrhnout AI" not in client.get(f"/planner/slot/{WEEK}/dinner/swap").text
-    assert "Vytvořit recept pomocí AI" not in client.get("/cookbook").text
+    assert "Vytvořit recept pomocí AI" not in client.get("/cookbook/add").text
+    assert 'href="/cookbook/new"' in client.get("/cookbook").text  # Přidat goes straight to the editor
 
 
 def test_clear_week(client):

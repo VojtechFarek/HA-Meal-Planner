@@ -5,9 +5,21 @@
     <a class="text-primary-fg hover:underline" href="{{ base }}/?week={{ view.week_start.isoformat() }}">Otevřít plánovač</a>
   </div>
   {% else %}
-  <p class="mb-3 text-sm text-muted">
-    K nákupu {{ view.to_buy }} z {{ view.lines|length }} položek. Co máte doma, odškrtněte – do exportu se nedostane.
-  </p>
+  <section class="mb-4 card p-4">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <p class="mr-auto text-sm"><span class="font-medium">K nákupu {{ view.to_buy }} z {{ view.lines|length }} položek</span>
+        <span class="block text-muted">Ťukněte na to, co máte doma – do seznamu pro Rohlik se nedostane.</span></p>
+      <textarea id="export-text" class="sr-only" readonly tabindex="-1" aria-hidden="true">{{ view.export }}</textarea>
+      <button type="button" class="btn-primary" data-copy="export-text" {{ 'disabled' if view.to_buy == 0 }}>{{ icon("copy", "size-5") }}Zkopírovat pro Rohlik</button>
+      <button type="button" id="mark-ordered" class="btn-secondary hidden"
+              hx-post="{{ base }}/shopping/order" hx-include="#shopping-days"
+              hx-target="#shopping-list" hx-swap="outerHTML">{{ icon("check", "size-5") }}Označit jako objednáno</button>
+    </div>
+    <div id="copy-fallback" class="mt-3 hidden">
+      <p class="mb-1 text-sm font-medium text-warning-fg">Zkopírujte ručně (Ctrl+C / podržet):</p>
+      <textarea class="input h-48 font-mono text-xs" readonly>{{ view.export }}</textarea>
+    </div>
+  </section>
 
   <div class="space-y-4">
     {% for category, lines in view.groups %}
@@ -15,22 +27,22 @@
       <h2 class="border-b border-line px-4 py-2 text-sm font-semibold text-fg">{{ CATEGORY_LABELS[category] }}</h2>
       <ul class="divide-y divide-line">
         {% for line in lines %}
-        <li class="flex items-start gap-3 px-4 py-2 {{ 'bg-surface-2' if line.in_fridge }}">
-          <label class="mt-0.5 flex shrink-0 cursor-pointer items-center gap-1.5 text-xs text-muted" title="Mám doma">
-            <input type="checkbox" {{ 'checked' if line.in_fridge }}
+        <li>
+          <label class="flex cursor-pointer items-start gap-3 px-4 py-2.5 hover:bg-fg/4 {{ 'bg-surface-2' if line.in_fridge }}">
+            <input type="checkbox" class="mt-0.5 shrink-0" {{ 'checked' if line.in_fridge }}
+                   aria-label="Mám doma: {{ line.name }}"
                    hx-post="{{ base }}/shopping/check"
                    hx-vals='{{ {"key": line.key, "in_fridge": "0" if line.in_fridge else "1"}|tojson }}'
                    hx-include="#shopping-days" hx-target="#shopping-list" hx-swap="outerHTML">
-            <span class="sm:hidden">doma</span><span class="hidden sm:inline">Mám doma</span>
+            <span class="block min-w-0 flex-1 {{ 'text-muted line-through' if line.in_fridge }}">
+              <span class="flex flex-wrap justify-between gap-x-3">
+                <span class="font-medium">{{ line.name }}</span>
+                <span class="whitespace-nowrap">{{ line.quantity_text }}</span>
+              </span>
+              {% if line.brand %}<span class="block text-xs text-muted">preferuji: {{ line.brand }}</span>{% endif %}
+              {% if line.warning and not line.in_fridge %}<span class="mt-0.5 block text-xs text-warning-fg">⚠ {{ line.warning }}</span>{% endif %}
+            </span>
           </label>
-          <div class="min-w-0 flex-1 {{ 'text-muted line-through' if line.in_fridge }}">
-            <div class="flex flex-wrap justify-between gap-x-3">
-              <span class="font-medium">{{ line.name }}</span>
-              <span class="whitespace-nowrap">{{ line.quantity_text }}</span>
-            </div>
-            {% if line.brand %}<div class="text-xs text-muted">preferuji: {{ line.brand }}</div>{% endif %}
-            {% if line.warning and not line.in_fridge %}<div class="mt-0.5 text-xs text-warning-fg">⚠ {{ line.warning }}</div>{% endif %}
-          </div>
         </li>
         {% endfor %}
       </ul>
@@ -38,21 +50,6 @@
     {% endfor %}
   </div>
 
-  <section class="mt-4 card p-4">
-    <h2 class="mb-1 font-medium">Objednat přes Rohlik</h2>
-    <p class="mb-3 text-sm text-muted">Zkopírujte seznam a vložte ho do AI asistenta na Rohlik.cz.</p>
-    <textarea id="export-text" class="sr-only" readonly tabindex="-1" aria-hidden="true">{{ view.export }}</textarea>
-    <div class="flex flex-wrap gap-2">
-      <button type="button" class="btn-primary" data-copy="export-text" {{ 'disabled' if view.to_buy == 0 }}>Zkopírovat pro Rohlik</button>
-      <button type="button" id="mark-ordered" class="btn-secondary hidden"
-              hx-post="{{ base }}/shopping/order" hx-include="#shopping-days"
-              hx-target="#shopping-list" hx-swap="outerHTML">Označit jako objednáno</button>
-    </div>
-    <div id="copy-fallback" class="mt-3 hidden">
-      <p class="mb-1 text-sm font-medium text-warning-fg">Zkopírujte ručně (Ctrl+C / podržet):</p>
-      <textarea class="input h-48 font-mono text-xs" readonly>{{ view.export }}</textarea>
-    </div>
-  </section>
   {% endif %}
 </div>
 {% if history_oob %}{% with oob=true %}{% include "_order_history.html" %}{% endwith %}{% endif %}

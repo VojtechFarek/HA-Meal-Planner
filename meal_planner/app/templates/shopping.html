@@ -2,28 +2,31 @@
 {% block title %}Nákup{% endblock %}
 {% block content %}
 {% set ws = view.week_start.isoformat() %}
-<div class="mb-4 flex flex-wrap items-center gap-3">
+<div class="mb-3 flex flex-wrap items-center gap-x-3">
   <h1 class="text-2xl font-semibold">Nákup</h1>
-  <div class="flex items-center gap-1">
+  <div class="-mr-3 ml-auto flex items-center">
     <a href="{{ base }}/shopping?week={{ view.prev_week.isoformat() }}" class="btn-icon" aria-label="Předchozí týden">{{ icon("prev") }}</a>
-    <span class="min-w-40 text-center font-medium">{{ view.days[0]|cz_date }} – {{ view.days[-1]|cz_date }} {{ view.days[-1].year }}</span>
+    <span class="text-center text-sm font-medium whitespace-nowrap">{{ view.days[0]|cz_date }} – {{ view.days[-1]|cz_date }}</span>
     <a href="{{ base }}/shopping?week={{ view.next_week.isoformat() }}" class="btn-icon" aria-label="Další týden">{{ icon("next") }}</a>
   </div>
 </div>
 
-<form id="shopping-days" class="mb-4 card p-3"
+<form id="shopping-days" class="mb-4"
       hx-get="{{ base }}/shopping/list" hx-trigger="change" hx-target="#shopping-list" hx-swap="outerHTML">
   <input type="hidden" name="week" value="{{ ws }}">
   <input type="hidden" name="days_submitted" value="1">
-  <p class="mb-2 text-sm text-muted">Nakupuji na dny:</p>
-  <div class="flex flex-wrap gap-2">
-    {% for d in view.days %}
-    <label class="flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-sm">
-      <input type="checkbox" name="days" value="{{ d.isoformat() }}" {{ 'checked' if d in view.selected }}>
-      {{ d|day_name }} {{ d|cz_date }}
-    </label>
-    {% endfor %}
-  </div>
+  <fieldset>
+    <legend class="mb-1.5 text-sm text-muted">Nakupuji na dny</legend>
+    <div class="flex gap-1">
+      {% for d in view.days %}
+      <label class="day-tab cursor-pointer has-[:checked]:border-primary has-[:checked]:bg-primary/14 has-[:checked]:text-primary-fg has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary">
+        <input type="checkbox" name="days" value="{{ d.isoformat() }}" class="sr-only" {{ 'checked' if d in view.selected }}>
+        <span class="block text-xs">{{ d|day_name }}</span>
+        <span class="block font-medium">{{ d.day }}.</span>
+      </label>
+      {% endfor %}
+    </div>
+  </fieldset>
 </form>
 
 <div class="grid gap-6 lg:grid-cols-3">

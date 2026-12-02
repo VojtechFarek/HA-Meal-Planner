@@ -113,3 +113,38 @@ def test_icon_helper():
     assert all(re.fullmatch(r"[MmLlHhVvCcSsQqTtAaZz0-9 .,\-]+", d) for d in ICONS.values())
     with pytest.raises(KeyError):
         icon("does-not-exist")
+
+
+# --- Pages redesign (0.7.0) ----------------------------------------------------------------------
+
+def test_steps_filter_numbers_headings_and_paragraphs():
+    from app.web import steps
+    out = steps("Na těsto:\n1. Smíchejte mouku.\n\n2) Nechte 30 min odpočinout.\nPodávejte teplé.")
+    assert out == [
+        {"number": None, "text": "Na těsto:", "heading": True},
+        {"number": 1, "text": "Smíchejte mouku.", "heading": False},
+        {"number": 2, "text": "Nechte 30 min odpočinout.", "heading": False},
+        {"number": None, "text": "Podávejte teplé.", "heading": False},
+    ]
+    assert steps("") == [] and steps(None) == []
+
+
+def test_recipe_detail_numbered_steps_and_actions(client):
+    html = client.get("/cookbook/1").text
+    assert 'rounded-full bg-primary/14' in html  # numbered step markers
+    assert "Smazat recept" in html and "Upravit" in html
+    assert html.count('hx-post="/cookbook/1/favorite"') == 1  # star next to the title
+
+
+def test_cookbook_search_filters_and_type_chips(client):
+    html = client.get("/cookbook").text
+    assert 'name="q"' in html and "Filtry" in html
+    assert html.count('type="radio" name="meal_type"') == 5  # Vše + 4 meal types
+    filtered = client.get("/cookbook?meal_type=snack&favorites=on").text
+    assert "Filtry (1)" in filtered and 'value="snack" class="sr-only" checked' in filtered
+
+
+def test_shopping_days_as_chips_and_export_on_top(client):
+    html = client.get("/shopping").text
+    assert html.count('name="days"') == 7
+    assert ">doma<" not in html

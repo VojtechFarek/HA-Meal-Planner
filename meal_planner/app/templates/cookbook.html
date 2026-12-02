@@ -1,106 +1,61 @@
 {% extends "base.html" %}
 {% block title %}Kuchařka{% endblock %}
 {% block content %}
-<div class="mb-4 flex flex-wrap items-center gap-3">
+<div class="mb-4 flex items-center gap-3">
   <h1 class="text-2xl font-semibold">Kuchařka</h1>
-  <a href="{{ base }}/cookbook/new" class="btn-primary ml-auto">+ Nový recept</a>
+  {% if ai_enabled %}
+  <button type="button" class="btn-primary ml-auto" hx-get="{{ base }}/cookbook/add" hx-target="#modal">{{ icon("plus", "size-5") }}Přidat</button>
+  {% else %}
+  <a href="{{ base }}/cookbook/new" class="btn-primary ml-auto">{{ icon("plus", "size-5") }}Přidat</a>
+  {% endif %}
 </div>
 
-{% if ai_enabled %}
-<details class="mb-4 card p-4">
-  <summary class="cursor-pointer font-medium text-fg">Vytvořit recept pomocí AI</summary>
-  <form class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
-        hx-post="{{ base }}/cookbook/ai" hx-target="#ai-result" hx-indicator="#ai-busy" hx-disabled-elt="find button">
-    <label class="field">Typ jídla
-      <select name="meal_type" class="input">
-        {% for t in MEAL_TYPES %}<option value="{{ t }}" {{ 'selected' if t == 'main' }}>{{ MEAL_TYPE_LABELS[t] }}</option>{% endfor %}
-      </select>
-    </label>
-    <label class="field">Hlavní bílkovina
-      <select name="main_protein" class="input">
-        <option value="">Libovolná</option>
-        {% for p in MAIN_PROTEINS %}<option value="{{ p }}">{{ MAIN_PROTEIN_LABELS[p] }}</option>{% endfor %}
-      </select>
-    </label>
-    <label class="field">Nejvýše minut celkem
-      <input name="max_time" type="number" min="5" max="600" step="5" class="input" placeholder="např. 30">
-    </label>
-    <label class="field sm:col-span-2 lg:col-span-1">Přání
-      <input name="hint" maxlength="300" class="input" placeholder="např. bez lepku, do krabičky">
-    </label>
-    <label class="flex items-center gap-2 text-sm sm:col-span-2 lg:col-span-4">
-      <input type="checkbox" name="batch"> Na více dní (uvařit do zásoby, 4 porce)
-    </label>
-    <div class="flex items-center gap-3 sm:col-span-2 lg:col-span-4">
-      <button class="btn-primary">Navrhnout recept</button>
-      <span id="ai-busy" class="htmx-indicator text-sm text-muted"><span class="spinner mr-2"></span>AI vymýšlí recept, může to trvat i minutu…</span>
-      <span id="ai-result"></span>
-    </div>
-  </form>
-  <p class="mt-2 text-xs text-muted">Návrh se otevře v editoru jako koncept. Do kuchařky se dostane, až ho uložíte.</p>
-</details>
-
-<details class="mb-4 card p-4">
-  <summary class="cursor-pointer font-medium text-fg">Přidat recept, který znáte (odkaz nebo text)</summary>
-  <form class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
-        hx-post="{{ base }}/cookbook/import" hx-target="#import-result" hx-indicator="#import-busy" hx-disabled-elt="find button">
-    <label class="field sm:col-span-2">Odkaz na recept
-      <input name="url" type="url" maxlength="2000" class="input" placeholder="https://…">
-    </label>
-    <label class="field">Typ jídla
-      <select name="meal_type" class="input">
-        <option value="">Nechat na AI</option>
-        {% for t in MEAL_TYPES %}<option value="{{ t }}">{{ MEAL_TYPE_LABELS[t] }}</option>{% endfor %}
-      </select>
-    </label>
-    <label class="field sm:col-span-2 lg:col-span-4">…nebo vložte text receptu
-      <textarea name="text" rows="5" maxlength="20000" class="input" placeholder="Název, suroviny a postup, třeba zkopírované z poznámek nebo zprávy"></textarea>
-    </label>
-    <div class="flex items-center gap-3 sm:col-span-2 lg:col-span-4">
-      <button class="btn-primary">Načíst recept</button>
-      <span id="import-busy" class="htmx-indicator text-sm text-muted"><span class="spinner mr-2"></span>Načítám a převádím recept…</span>
-      <span id="import-result"></span>
-    </div>
-  </form>
-  <p class="mt-2 text-xs text-muted">AI recept převede do češtiny, na gramy a odhadne bílkoviny. Otevře se v editoru jako koncept, zkontrolujte ho a uložte.</p>
-</details>
-{% endif %}
-
-<form class="mb-4 grid gap-3 card p-4 sm:grid-cols-2 lg:grid-cols-4"
+{% set more = [filter.main_protein, filter.min_protein is not none, filter.max_time is not none, filter.status, filter.favorites]|select|list|length %}
+<form class="mb-4 space-y-3"
       hx-get="{{ base }}/cookbook/list" hx-target="#recipe-list" hx-swap="outerHTML"
       hx-trigger="input delay:300ms, change">
-  <label class="field sm:col-span-2">Hledat (název nebo surovina)
-    <input type="search" name="q" value="{{ filter.q }}" class="input" placeholder="např. tvaroh">
-  </label>
-  <label class="field">Typ jídla
-    <select name="meal_type" class="input">
-      <option value="">Vše</option>
-      {% for t in MEAL_TYPES %}<option value="{{ t }}" {{ 'selected' if filter.meal_type == t }}>{{ MEAL_TYPE_LABELS[t] }}</option>{% endfor %}
-    </select>
-  </label>
-  <label class="field">Hlavní bílkovina
-    <select name="main_protein" class="input">
-      <option value="">Vše</option>
-      {% for p in MAIN_PROTEINS %}<option value="{{ p }}" {{ 'selected' if filter.main_protein == p }}>{{ MAIN_PROTEIN_LABELS[p] }}</option>{% endfor %}
-    </select>
-  </label>
-  <label class="field">Bílkoviny alespoň (g/porce)
-    <input type="number" name="min_protein" min="0" step="5" class="input" value="{{ filter.min_protein|num if filter.min_protein is not none }}">
-  </label>
-  <label class="field">Nejvýše minut celkem
-    <input type="number" name="max_time" min="0" step="5" class="input" value="{{ filter.max_time if filter.max_time is not none }}">
-  </label>
-  <label class="field">Stav
-    <select name="status" class="input">
-      <option value="">Vše</option>
-      <option value="saved" {{ 'selected' if filter.status == 'saved' }}>Uložené</option>
-      <option value="draft" {{ 'selected' if filter.status == 'draft' }}>Koncepty (AI)</option>
-      <option value="hidden" {{ 'selected' if filter.status == 'hidden' }}>Nechceme (skryté)</option>
-    </select>
-  </label>
-  <label class="flex items-center gap-2 self-end pb-2 text-sm">
-    <input type="checkbox" name="favorites" {{ 'checked' if filter.favorites }}> Jen oblíbené
-  </label>
+  <div class="flex gap-2">
+    <label class="relative min-w-0 flex-1">
+      <span class="sr-only">Hledat (název nebo surovina)</span>
+      <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted">{{ icon("search", "size-5") }}</span>
+      <input type="search" name="q" value="{{ filter.q }}" class="input mt-0 pl-10" placeholder="Hledat název nebo surovinu">
+    </label>
+    <details class="slot-menu relative">
+      <summary class="chip min-h-11 cursor-pointer {{ 'chip-active' if more }}">{{ icon("filter", "size-5") }}Filtry{% if more %} ({{ more }}){% endif %}</summary>
+      <div class="absolute right-0 z-30 mt-2 grid w-[min(20rem,calc(100vw-2rem))] gap-3 rounded-card border border-line bg-surface p-4 shadow-lg">
+        <label class="field">Hlavní bílkovina
+          <select name="main_protein" class="input">
+            <option value="">Vše</option>
+            {% for p in MAIN_PROTEINS %}<option value="{{ p }}" {{ 'selected' if filter.main_protein == p }}>{{ MAIN_PROTEIN_LABELS[p] }}</option>{% endfor %}
+          </select>
+        </label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="field">Bílkoviny od (g)
+            <input type="number" name="min_protein" min="0" step="5" class="input" value="{{ filter.min_protein|num if filter.min_protein is not none }}">
+          </label>
+          <label class="field">Nejvýše minut
+            <input type="number" name="max_time" min="0" step="5" class="input" value="{{ filter.max_time if filter.max_time is not none }}">
+          </label>
+        </div>
+        <label class="field">Stav
+          <select name="status" class="input">
+            <option value="">Vše</option>
+            <option value="saved" {{ 'selected' if filter.status == 'saved' }}>Uložené</option>
+            <option value="draft" {{ 'selected' if filter.status == 'draft' }}>Koncepty (AI)</option>
+            <option value="hidden" {{ 'selected' if filter.status == 'hidden' }}>Nechceme (skryté)</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" name="favorites" {{ 'checked' if filter.favorites }}> Jen oblíbené</label>
+      </div>
+    </details>
+  </div>
+  <div class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" role="radiogroup" aria-label="Typ jídla">
+    {% for value in [""] + MEAL_TYPES|list %}{% set label = MEAL_TYPE_LABELS[value] if value else "Vše" %}
+    <label class="chip shrink-0 cursor-pointer has-[:checked]:border-primary has-[:checked]:bg-primary/12 has-[:checked]:text-primary-fg">
+      <input type="radio" name="meal_type" value="{{ value }}" class="sr-only" {{ 'checked' if filter.meal_type == value }}>{{ label }}
+    </label>
+    {% endfor %}
+  </div>
 </form>
 
 {% include "_recipe_list.html" %}

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.0
+
+- Kuchařka: jedno tlačítko „Přidat“ nabídne napsat vlastní recept, přidat recept z odkazu nebo textu,
+  nebo ho nechat vytvořit AI. Nahoře je jen vyhledávání a typy jídel jako štítky, ostatní filtry
+  jsou pod tlačítkem „Filtry“, takže recepty jsou hned vidět. Menší náhledy, bílkoviny na celé gramy.
+- Nákup: dny jako kompaktní řada jako v plánovači, „Zkopírovat pro Rohlik“ je nahoře a položku
+  „mám doma“ odškrtnete ťuknutím kamkoli na řádek.
+- Recept: přehled bílkovin, kalorií, času a porcí na první pohled, číslované kroky postupu,
+  oblíbené jako hvězdička u názvu. Méně používané akce (fotka, Nechceme, Smazat) jsou v nabídce „⋮“.
+- Nastavení: lišta se sekcemi zůstává při posouvání nahoře.
+
 ## 0.6.0
 
 - Přehlednější plánovač. Klepnutím na jídlo se otevře panel se vším, co s ním jde udělat (otevřít

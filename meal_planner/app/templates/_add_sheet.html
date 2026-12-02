@@ -1,0 +1,83 @@
+{# 'Přidat' sheet in the cookbook. mode: "" (choose), "ai" or "import". Both forms answer with a
+   redirect to the editor, or a toast on error (rendered into the *-result span). #}
+{% from "_modal.html" import modal %}
+{% if mode == "ai" %}
+{% call modal("Vytvořit recept pomocí AI") %}
+  <form class="grid gap-3" hx-post="{{ base }}/cookbook/ai" hx-target="#ai-result"
+        hx-indicator="#ai-busy" hx-disabled-elt="find button[type=submit]">
+    <div class="grid grid-cols-2 gap-3">
+      <label class="field">Typ jídla
+        <select name="meal_type" class="input">
+          {% for t in MEAL_TYPES %}<option value="{{ t }}" {{ 'selected' if t == 'main' }}>{{ MEAL_TYPE_LABELS[t] }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="field">Hlavní bílkovina
+        <select name="main_protein" class="input">
+          <option value="">Libovolná</option>
+          {% for p in MAIN_PROTEINS %}<option value="{{ p }}">{{ MAIN_PROTEIN_LABELS[p] }}</option>{% endfor %}
+        </select>
+      </label>
+    </div>
+    <label class="field">Přání
+      <input name="hint" maxlength="300" class="input" placeholder="např. bez lepku, do krabičky">
+    </label>
+    <label class="field">Nejvýše minut celkem
+      <input name="max_time" type="number" min="5" max="600" step="5" class="input" placeholder="např. 30">
+    </label>
+    <label class="check"><input type="checkbox" name="batch"> Na více dní (uvařit do zásoby, 4 porce)</label>
+    <p class="text-xs text-muted">Návrh se otevře v editoru jako koncept. Do kuchařky se dostane, až ho uložíte.</p>
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button" class="btn-ghost" hx-get="{{ base }}/cookbook/add" hx-target="#modal">{{ icon("back", "size-5") }}Zpět</button>
+      <button type="submit" class="btn-primary ml-auto">{{ icon("ai", "size-5") }}Navrhnout recept</button>
+    </div>
+    <p id="ai-busy" class="htmx-indicator hidden text-sm text-muted [&.htmx-request]:block"><span class="spinner mr-2" aria-hidden="true"></span>AI vymýšlí recept, může to trvat i minutu…</p>
+    <span id="ai-result"></span>
+  </form>
+{% endcall %}
+
+{% elif mode == "import" %}
+{% call modal("Přidat recept, který znáte") %}
+  <form class="grid gap-3" hx-post="{{ base }}/cookbook/import" hx-target="#import-result"
+        hx-indicator="#import-busy" hx-disabled-elt="find button[type=submit]">
+    <label class="field">Odkaz na recept
+      <input name="url" type="url" maxlength="2000" class="input" placeholder="https://…">
+    </label>
+    <label class="field">…nebo vložte text receptu
+      <textarea name="text" rows="5" maxlength="20000" class="input" placeholder="Název, suroviny a postup, třeba zkopírované z poznámek nebo zprávy"></textarea>
+    </label>
+    <label class="field">Typ jídla
+      <select name="meal_type" class="input">
+        <option value="">Nechat na AI</option>
+        {% for t in MEAL_TYPES %}<option value="{{ t }}">{{ MEAL_TYPE_LABELS[t] }}</option>{% endfor %}
+      </select>
+    </label>
+    <p class="text-xs text-muted">Suroviny a postup se převezmou tak, jak jsou ve zdroji. Recept se otevře v editoru jako koncept, zkontrolujte ho a uložte.</p>
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button" class="btn-ghost" hx-get="{{ base }}/cookbook/add" hx-target="#modal">{{ icon("back", "size-5") }}Zpět</button>
+      <button type="submit" class="btn-primary ml-auto">{{ icon("link", "size-5") }}Načíst recept</button>
+    </div>
+    <p id="import-busy" class="htmx-indicator hidden text-sm text-muted [&.htmx-request]:block"><span class="spinner mr-2" aria-hidden="true"></span>Načítám a převádím recept…</p>
+    <span id="import-result"></span>
+  </form>
+{% endcall %}
+
+{% else %}
+{% call modal("Přidat recept") %}
+  <div class="-mx-5">
+    <a href="{{ base }}/cookbook/new" class="menu-item min-h-16">
+      {{ icon("edit", "size-6 text-primary-fg") }}
+      <span><span class="block font-medium">Napsat vlastní</span><span class="block text-xs text-muted">Prázdný recept v editoru</span></span>
+    </a>
+    {% if ai_enabled %}
+    <button type="button" class="menu-item min-h-16" hx-get="{{ base }}/cookbook/add?mode=import" hx-target="#modal">
+      {{ icon("link", "size-6 text-primary-fg") }}
+      <span><span class="block font-medium">Přidat recept, který znáte</span><span class="block text-xs text-muted">Z odkazu na web nebo vloženého textu</span></span>
+    </button>
+    <button type="button" class="menu-item min-h-16" hx-get="{{ base }}/cookbook/add?mode=ai" hx-target="#modal">
+      {{ icon("ai", "size-6 text-primary-fg") }}
+      <span><span class="block font-medium">Vytvořit recept pomocí AI</span><span class="block text-xs text-muted">Podle typu jídla, bílkoviny a přání</span></span>
+    </button>
+    {% endif %}
+  </div>
+{% endcall %}
+{% endif %}
