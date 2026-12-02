@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Optional
 
+from pydantic import ValidationError
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import FileResponse, Response
 
@@ -13,7 +14,7 @@ from ..repositories import persons as persons_repo
 from ..repositories import recipes as recipes_repo
 from ..repositories import settings as settings_repo
 from ..repositories import slots as slots_repo
-from ..schemas import MAIN_PROTEINS, MEAL_TYPES, RecipeIn, RecipeRequest
+from ..schemas import MAIN_PROTEINS, MEAL_TYPES, RecipeRequest
 from ..services import batch, importer, nutrition
 from ..services.cookbook import (
     RecipeFilter,
@@ -140,18 +141,25 @@ async def cookbook_import(
     if len(text) > MAX_IMPORT_TEXT:
         return render(request, "_ai_error.html", headers=toast("Text je příliš dlouhý.", "error"))
     try:
-        source = text if text else importer.page_to_text(
-            await importer.fetch_page(request.app.state.http, url, request.app.state.url_resolver)
-        )
-        if len(source) < 40:
+        if text:
+            source = importer.source_from_text(text)
+        else:
+            page = await importer.fetch_page(request.app.state.http, url, request.app.state.url_resolver)
+            source = importer.page_to_source(page)
+        prompt_text = source.prompt_text()
+        if len(prompt_text) < 40:
             raise importer.ImportFailed("Na stránce se nenašel žádný recept.")
-        draft = await llm.extract_recipe(source, meal_type if meal_type in MEAL_TYPES else None)
+        draft = await llm.extract_recipe(
+            prompt_text, meal_type if meal_type in MEAL_TYPES else None, check=importer.make_check(source)
+        )
+        recipe_in = importer.finalize(draft, source, url)
     except (importer.ImportFailed, LLMError) as exc:
         return render(request, "_ai_error.html", headers=toast(str(exc), "error"))
-    data = draft.model_dump()
-    data["notes"] = f"Zdroj: {url}" if url else ""
+    except ValidationError:
+        return render(request, "_ai_error.html",
+                      headers=toast("Recept se nepodařilo převést. Zkuste to prosím znovu.", "error"))
     with request.app.state.db.connection() as conn:
-        recipe_id = recipes_repo.create(conn, RecipeIn(**data), status="draft", source="ai")
+        recipe_id = recipes_repo.create(conn, recipe_in, status="draft", source="ai")
     return hx_redirect(request, f"/cookbook/{recipe_id}/edit")
 
 

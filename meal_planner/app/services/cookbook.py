@@ -86,7 +86,7 @@ def recipe_to_form(recipe: Optional[RecipeIn] = None, **defaults: Any) -> dict[s
             "protein_per_serving_g": "", "calories_per_serving": "", "main_protein": "jine",
             "tags": "", "batch_friendly": False, "portable": False, "instructions": "", "notes": "", "rating": "",
             "is_favorite": False,
-            "ingredients": [{"name": "", "quantity": "", "unit": "g", "category": "zelenina_ovoce"}],
+            "ingredients": [{"name": "", "quantity": "", "unit": "g", "category": "zelenina_ovoce", "source_text": ""}],
             "advance_prep": [],
         }
         values.update(defaults)
@@ -108,7 +108,8 @@ def recipe_to_form(recipe: Optional[RecipeIn] = None, **defaults: Any) -> dict[s
         "rating": recipe.rating or "",
         "is_favorite": recipe.is_favorite,
         "ingredients": [
-            {"name": i.name, "quantity": _num_str(i.quantity), "unit": i.unit, "category": i.category}
+            {"name": i.name, "quantity": _num_str(i.quantity), "unit": i.unit, "category": i.category,
+             "source_text": getattr(i, "source_text", "") or ""}
             for i in recipe.ingredients
         ],
         "advance_prep": [p.model_dump() for p in recipe.advance_prep],
@@ -127,11 +128,14 @@ def _number(raw: str) -> Any:
 def form_to_values(form: Any) -> dict[str, Any]:
     """Raw submitted values (strings), kept for re-rendering the form on errors."""
     get = lambda key: (form.get(key) or "").strip()  # noqa: E731
+    names = form.getlist("ing_name")
+    # The source wording of an imported amount rides along in a hidden field (one per row).
+    sources = list(form.getlist("ing_source")) + [""] * len(names)
     ingredients = [
-        {"name": n.strip(), "quantity": q.strip(), "unit": u, "category": c}
-        for n, q, u, c in zip(
-            form.getlist("ing_name"), form.getlist("ing_quantity"),
-            form.getlist("ing_unit"), form.getlist("ing_category"),
+        {"name": n.strip(), "quantity": q.strip(), "unit": u, "category": c, "source_text": s.strip()[:150]}
+        for n, q, u, c, s in zip(
+            names, form.getlist("ing_quantity"),
+            form.getlist("ing_unit"), form.getlist("ing_category"), sources,
         )
         if n.strip() or q.strip()
     ]

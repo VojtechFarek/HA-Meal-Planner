@@ -97,7 +97,10 @@
       <h2 class="mb-2 font-medium">Suroviny ({{ r.servings }} porce)</h2>
       <ul class="space-y-1">
         {% for i in r.ingredients %}
-        <li class="flex justify-between gap-2"><span>{{ i.name }}</span><span class="whitespace-nowrap text-muted">{{ i.quantity|num }} {{ i.unit }}</span></li>
+        <li>
+          <span class="flex justify-between gap-2"><span>{{ i.name }}</span><span class="whitespace-nowrap text-muted">{{ i.quantity|num }} {{ i.unit }}</span></span>
+          {% if i.source_text %}<span class="block text-xs text-muted">Ve zdroji: {{ i.source_text }}</span>{% endif %}
+        </li>
         {% endfor %}
       </ul>
     </div>

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.1
+
+- Věrnější import receptů: postup z českých receptů se přebírá doslova, zahraniční se překládá krok
+  po kroku (žádné zkracování ani slučování). Přesná množství (g, kg, dkg, ml, dl, l, ks) se kopírují
+  beze změny. U převedených množství (lžíce, hrnek, špetka, balení…) je u suroviny vidět původní
+  znění „Ve zdroji: …“. Co se nepodaří zpracovat, skončí v poznámkách, nic se neztratí.
+
 ## 0.5.0
 
 - Nový vzhled, který ladí s Home Assistantem: barvy, světlý/tmavý režim i zaoblení karet se berou

@@ -1,4 +1,4 @@
-{% set i = i if i is defined else {"name": "", "quantity": "", "unit": "g", "category": "zelenina_ovoce"} %}
+{% set i = i if i is defined else {"name": "", "quantity": "", "unit": "g", "category": "zelenina_ovoce", "source_text": ""} %}
 <div class="editor-row grid grid-cols-[1fr_5rem_4.5rem] gap-2 sm:grid-cols-[1fr_6rem_5rem_11rem_auto]">
   <input name="ing_name" value="{{ i.name }}" maxlength="80" class="input col-span-3 sm:col-span-1" placeholder="Surovina, např. Kuřecí prsa" aria-label="Surovina">
   <input name="ing_quantity" value="{{ i.quantity }}" inputmode="decimal" class="input" placeholder="Množství" aria-label="Množství">
@@ -13,4 +13,8 @@
     <button type="button" class="btn-icon" data-row-action="down" aria-label="Posunout dolů">{{ icon("down") }}</button>
     <button type="button" class="btn-icon hover:text-error-fg" data-row-action="remove" aria-label="Odebrat">{{ icon("close") }}</button>
   </div>
+  <input type="hidden" name="ing_source" value="{{ i.source_text }}">
+  {% if i.source_text %}
+  <p class="col-span-3 -mt-1 text-xs text-muted sm:col-span-5">Ve zdroji: {{ i.source_text }}</p>
+  {% endif %}
 </div>

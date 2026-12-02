@@ -5,12 +5,12 @@ from __future__ import annotations
 import asyncio
 import logging
 from abc import ABC, abstractmethod
-from typing import Callable, Optional
+from typing import Any, Callable, Optional
 
 from pydantic import ValidationError
 
 from ..normalize import fold, normalize_name
-from ..schemas import FRESH_MEAT_CATEGORY, RecipeDraft, RecipeRequest
+from ..schemas import FRESH_MEAT_CATEGORY, ImportDraft, RecipeDraft, RecipeRequest
 from . import prompts
 
 logger = logging.getLogger(__name__)
@@ -91,23 +91,47 @@ class LLMClient(ABC):
         self._lock = asyncio.Lock()
 
     @abstractmethod
-    async def _complete(self, messages: list[dict[str, str]], req: Optional[RecipeRequest]) -> str:
+    async def _complete(
+        self,
+        messages: list[dict[str, str]],
+        req: Optional[RecipeRequest],
+        schema: Optional[dict[str, Any]] = None,
+        temperature: Optional[float] = None,
+    ) -> str:
         """Send the chat messages, return the raw JSON text. Raise LLMError on transport errors.
-        `req` is None for imports (the mock uses it to pick a canned answer)."""
+        `req` is None for imports (the mock uses it to pick a canned answer). `schema` and
+        `temperature` default to the recipe-generation ones."""
 
     async def _run(
         self,
         messages: list[dict[str, str]],
         req: Optional[RecipeRequest],
-        parse: Callable[[str], RecipeDraft],
+        parse: Callable[[str], Any],
         failure: str,
-    ) -> RecipeDraft:
-        """Call the model, validate, and retry once with the errors fed back."""
+        *,
+        schema: Optional[dict[str, Any]] = None,
+        temperature: Optional[float] = None,
+        check: Optional[Callable[[Any], None]] = None,
+        accept_unchecked: bool = False,
+    ) -> Any:
+        """Call the model, validate (`parse`, then `check`), retry once with the errors fed back.
+        With `accept_unchecked`, a schema-valid draft that still fails `check` after the retry is
+        returned anyway (the caller repairs it); otherwise LLMError."""
+        extra: dict[str, Any] = {}
+        if schema is not None:
+            extra["schema"] = schema
+        if temperature is not None:
+            extra["temperature"] = temperature
+        unchecked = None
         async with self._lock:
             for attempt in (1, 2):
-                content = await self._complete(messages, req)
+                content = await self._complete(messages, req, **extra)
                 try:
-                    return parse(content)
+                    draft = parse(content)
+                    if check is not None:
+                        unchecked = draft
+                        check(draft)
+                    return draft
                 except ValidationError as exc:
                     error = _format_validation_error(exc)
                 except DraftRejected as exc:
@@ -118,6 +142,8 @@ class LLMClient(ABC):
                     {"role": "assistant", "content": content},
                     prompts.retry_message(error),
                 ]
+            if accept_unchecked and unchecked is not None:
+                return unchecked
             raise LLMError(failure)
 
     async def generate_recipe(self, req: RecipeRequest) -> RecipeDraft:
@@ -126,12 +152,17 @@ class LLMClient(ABC):
             "AI vrátila neplatný recept. Zkuste to prosím znovu nebo upravte zadání.",
         )
 
-    async def extract_recipe(self, source_text: str, meal_type: Optional[str] = None) -> RecipeDraft:
-        """Turn a recipe the user brought (pasted text or a web page) into a draft.
-        Only the schema is enforced: the user chose this dish, so no protein or taste rules."""
+    async def extract_recipe(
+        self,
+        source_text: str,
+        meal_type: Optional[str] = None,
+        check: Optional[Callable[[ImportDraft], None]] = None,
+    ) -> ImportDraft:
+        """Turn a recipe the user brought (pasted text or a web page) into a structured draft.
+        Faithful copy at temperature 0; `check` compares it with the source (see services/importer)."""
 
-        def parse(content: str) -> RecipeDraft:
-            draft = RecipeDraft.model_validate_json(content)
+        def parse(content: str) -> ImportDraft:
+            draft = ImportDraft.model_validate_json(content)
             if meal_type and draft.meal_type != meal_type:
                 draft = draft.model_copy(update={"meal_type": meal_type})
             return draft
@@ -139,4 +170,8 @@ class LLMClient(ABC):
         return await self._run(
             prompts.build_import_messages(source_text, meal_type), None, parse,
             "Z textu se nepodařilo vyčíst recept. Zkontrolujte, že obsahuje suroviny a postup.",
+            schema=prompts.recipe_json_schema(ImportDraft),
+            temperature=0.0,
+            check=check,
+            accept_unchecked=True,
         )
