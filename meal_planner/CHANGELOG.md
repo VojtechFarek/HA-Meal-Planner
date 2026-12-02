@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.0
+
+- Přehlednější plánovač. Klepnutím na jídlo se otevře panel se vším, co s ním jde udělat (otevřít
+  recept, vyměnit, navrhnout AI, zbytky, oblíbené, hodnocení, vyčistit) místo malé nabídky „⋮“.
+- Kompaktnější karty jídel: štítky jsou na stejném řádku jako bílkoviny a čas.
+- Horní lišta na jeden řádek; „Vyčistit týden“ je schované v nabídce „⋮“, ať se nedá omylem stisknout.
+  „Dnes“ se ukáže jen u jiného týdne.
+- Na mobilu jde mezi dny přejíždět prstem; dnešní den je v liště zvýrazněný.
+- Na tabletu dva dny vedle sebe, na počítači celý týden.
+- Spodní navigace už neprosvítá obsahem stránky.
+
 ## 0.5.1
 
 - Věrnější import receptů: postup z českých receptů se přebírá doslova, zahraniční se překládá krok

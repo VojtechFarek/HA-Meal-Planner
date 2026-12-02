@@ -63,6 +63,18 @@ def planner_page(request: Request, week: Optional[str] = None):
 
 # --- Slot actions --------------------------------------------------------------------------
 
+@router.get("/planner/slot/{day}/{slot_type}")
+def slot_sheet(request: Request, day: str, slot_type: str):
+    """The meal sheet: everything you can do with one meal, opened by tapping its card."""
+    d, st = _slot_args(day, slot_type)
+    with request.app.state.db.connection() as conn:
+        view = planner.build_week_view(conn, planner.week_start_of(d), today=_today(request))
+    v = next((s for dv in view.days if dv.day == d for s in dv.slots if s.slot_type == st), None)
+    if v is None:  # slot type not used by this household (e.g. a disabled snack)
+        raise HTTPException(404)
+    return render(request, "_slot_sheet.html", v=v)
+
+
 @router.get("/planner/slot/{day}/{slot_type}/swap")
 def swap_modal(request: Request, day: str, slot_type: str):
     d, st = _slot_args(day, slot_type)

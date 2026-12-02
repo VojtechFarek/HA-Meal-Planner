@@ -21,6 +21,7 @@ PAGES = [
     "/cookbook/1",
     "/cookbook/1/edit",
     "/planner/slot/2026-06-01/lunch/swap",
+    "/planner/slot/2026-06-01/lunch",
     "/planner/slot/2026-06-02/dinner/leftover",
     "/shopping",
     "/shopping?week=2026-06-01",

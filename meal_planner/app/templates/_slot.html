@@ -1,79 +1,42 @@
-{# One planner cell. v: SlotView #}
+{# One planner cell. v: SlotView. Tapping a planned meal opens its sheet (_slot_sheet.html);
+   so does an empty one (choose, AI, or leftovers). #}
 {% macro leftovers_confirm(leftovers) -%}
 {% if leftovers %}Smažou se i navázané zbytky: {% for s in leftovers %}{{ slot_name(s.date, s.slot_type) }}{{ ", " if not loop.last }}{% endfor %}. Pokračovat?{% endif %}
 {%- endmacro %}
 
+{% macro protein_line(v) -%}
+<span title="{% for name, g in v.protein_by_person %}{{ name }}: {{ g|num }} g{{ ', ' if not loop.last }}{% endfor %}">
+{%- for name, g in v.protein_by_person %}{{ g|num(0) }}{{ " / " if not loop.last }}{% endfor %} g bílkovin</span>
+{%- endmacro %}
+
+{% macro slot_badges(v, confirm) -%}
+{% if v.is_leftover %}<span class="badge badge-info">Zbytky</span>{% endif %}
+{% if v.leftovers %}<span class="badge badge-info" title="{{ confirm }}">Vařit na {{ v.leftovers|length + 1 }}×</span>{% endif %}
+{% if v.recipe.portable and v.slot_type == "breakfast" %}<span class="badge badge-success">S sebou</span>{% endif %}
+{% if v.recipe.status == "draft" %}<span class="badge badge-accent">AI návrh</span>{% endif %}
+{% if v.recipe.is_fresh_meat_fish and not v.is_leftover %}<span class="badge badge-danger">Čerstvé maso</span>{% endif %}
+{%- endmacro %}
+
 {% macro slot_cell(v, base, ai_enabled) %}
 {% set url = base ~ "/planner/slot/" ~ v.day.isoformat() ~ "/" ~ v.slot_type %}
-{% set confirm = leftovers_confirm(v.leftovers) %}
-{% set is_main = v.is_main %}
-<div id="slot-{{ v.key }}"
-     class="slot relative rounded-lg border p-2 text-sm {{ 'border-info/30 bg-info/8' if v.is_leftover else ('border-line bg-surface' if v.recipe else 'border-dashed border-line bg-surface-2') }}">
-  <div class="flex items-center justify-between gap-1 text-xs text-muted">
-    <span>{{ SLOT_LABELS[v.slot_type] }}</span>
-    <details class="slot-menu relative">
-      <summary class="flex size-8 cursor-pointer items-center justify-center rounded-full text-muted hover:bg-fg/6 hover:text-fg" aria-label="Akce">{{ icon("more", "size-5") }}</summary>
-      <div class="absolute right-0 z-30 mt-1 w-48 rounded-lg border border-line bg-surface py-1 text-sm text-fg shadow-lg">
-        <button class="menu-item" hx-get="{{ url }}/swap" hx-target="#modal">
-          {{ "Vyměnit recept" if v.recipe else "Vybrat z kuchařky" }}
-        </button>
-        {% if ai_enabled %}
-        <button class="menu-item" hx-post="{{ url }}/ai" hx-target="#week" hx-swap="outerHTML"
-                hx-indicator="#slot-{{ v.key }}" {% if confirm %}hx-confirm="{{ confirm }}"{% endif %}>
-          {{ "Navrhnout jiný (AI)" if v.recipe else "Navrhnout AI" }}
-        </button>
-        {% endif %}
-        {% if is_main %}
-        <button class="menu-item" hx-get="{{ url }}/leftover" hx-target="#modal">Zbytky z dřívějška…</button>
-        {% endif %}
-        {% if v.recipe %}
-        <div class="border-t border-line px-3 py-1.5">
-          <span class="block text-xs text-muted">Jak vám chutnalo?</span>
-          <div class="flex gap-1">
-            {% for n in range(1, 6) %}
-            <button class="text-lg leading-none {{ 'text-warning' if v.recipe.rating and n <= v.recipe.rating else 'text-muted' }}"
-                    hx-post="{{ url }}/rate" hx-vals='{"rating": {{ n }}}' hx-target="#week" hx-swap="outerHTML"
-                    aria-label="Hodnocení {{ n }} z 5">★</button>
-            {% endfor %}
-          </div>
-        </div>
-        <button class="menu-item" hx-post="{{ url }}/favorite" hx-target="#week" hx-swap="outerHTML">
-          {{ "Odebrat z oblíbených" if v.recipe.is_favorite else "★ Přidat do oblíbených" }}
-        </button>
-        <button class="menu-item text-error-fg" hx-post="{{ url }}/hide" hx-target="#week" hx-swap="outerHTML"
-                hx-confirm="Nechceme: „{{ v.recipe.title }}“ se už nebude plánovat a toto jídlo{{ ' i jeho zbytky' if v.leftovers }} se vyprázdní. Pokračovat?">Nechceme</button>
-        {% endif %}
-        {% if v.slot %}
-        <button class="menu-item text-error-fg" hx-post="{{ url }}/clear" hx-target="#week" hx-swap="outerHTML"
-                {% if confirm %}hx-confirm="{{ confirm }}"{% endif %}>Vyčistit</button>
-        {% endif %}
-      </div>
-    </details>
-  </div>
-
+<div id="slot-{{ v.key }}" class="slot">
   {% if v.recipe %}
-  <a href="{{ base }}/cookbook/{{ v.recipe.id }}" class="mt-0.5 block font-medium leading-snug text-fg hover:text-primary-fg"><span aria-hidden="true">{{ PROTEIN_ICONS[v.recipe.main_protein] }}</span> {{ v.recipe.title }}</a>
-  <div class="mt-1 text-xs text-muted">
-    <span title="{% for name, g in v.protein_by_person %}{{ name }}: {{ g|num }} g{{ ', ' if not loop.last }}{% endfor %}">
-      {% for name, g in v.protein_by_person %}{{ g|num(0) }}{{ " / " if not loop.last }}{% endfor %} g bílk.</span>
-    {% if not v.is_leftover %}· {{ v.recipe.total_time_mins }} min{% endif %}
-  </div>
-  <div class="mt-1 flex flex-wrap gap-1">
-    {% if v.is_leftover %}
-    <span class="badge badge-info" title="Uvařeno: {{ slot_name(v.source.date, v.source.slot_type) if v.source else '' }}">Zbytky</span>
-    {% endif %}
-    {% if v.leftovers %}
-    <span class="badge badge-info" title="{{ confirm }}">Vařit na {{ v.leftovers|length + 1 }}×</span>
-    {% endif %}
-    {% if v.recipe.portable and v.slot_type == "breakfast" %}<span class="badge badge-success">S sebou</span>{% endif %}
-    {% if v.recipe.status == "draft" %}<span class="badge badge-accent">AI návrh</span>{% endif %}
-    {% if v.recipe.is_fresh_meat_fish and not v.is_leftover %}<span class="badge badge-danger">Čerstvé maso</span>{% endif %}
-  </div>
+  <button type="button" hx-get="{{ url }}" hx-target="#modal"
+          class="block w-full rounded-card border px-3 py-2.5 text-left text-sm transition-colors hover:border-primary/50 {{ 'border-info/30 bg-info/8' if v.is_leftover else 'border-line bg-surface' }}"
+          aria-label="{{ SLOT_LABELS[v.slot_type] }}: {{ v.recipe.title }}">
+    <span class="block text-xs text-muted">{{ SLOT_LABELS[v.slot_type] }}</span>
+    <span class="mt-0.5 block leading-snug font-medium text-fg"><span aria-hidden="true">{{ PROTEIN_ICONS[v.recipe.main_protein] }}</span> {{ v.recipe.title }}</span>
+    <span class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+      <span>{{ protein_line(v) }}{% if not v.is_leftover %} · {{ v.recipe.total_time_mins }} min{% endif %}</span>
+      {{ slot_badges(v, leftovers_confirm(v.leftovers)) }}
+    </span>
+  </button>
   {% else %}
-  <button class="mt-1 w-full rounded py-2 text-left text-muted hover:text-primary-fg" hx-get="{{ url }}/swap" hx-target="#modal">+ Vybrat</button>
+  <button type="button" hx-get="{{ url }}" hx-target="#modal"
+          class="flex w-full items-center justify-between gap-2 rounded-card border border-dashed border-line px-3 py-2.5 text-left text-sm text-muted transition-colors hover:border-primary/50 hover:text-primary-fg">
+    <span><span class="block text-xs">{{ SLOT_LABELS[v.slot_type] }}</span><span class="block">Vybrat jídlo</span></span>
+    {{ icon("plus", "size-5") }}
+  </button>
   {% endif %}
-  <div class="htmx-indicator pointer-events-none absolute inset-0 flex items-center justify-center rounded-lg bg-surface/80 text-xs text-muted">
-    <span class="spinner mr-2" aria-hidden="true"></span>AI pracuje…
-  </div>
 </div>
 {% endmacro %}
