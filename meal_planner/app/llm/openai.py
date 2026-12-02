@@ -34,16 +34,21 @@ class ChatCompletionsClient(LLMClient):
     def __repr__(self) -> str:  # never show the key
         return f"{type(self).__name__}(model={self.model!r})"
 
-    def _payload(self, messages: list[dict[str, str]]) -> dict[str, Any]:
+    def _payload(
+        self,
+        messages: list[dict[str, str]],
+        schema: Optional[dict[str, Any]] = None,
+        temperature: Optional[float] = None,
+    ) -> dict[str, Any]:
         return {
             "model": self.model,
             "messages": messages,
-            "temperature": self.temperature,
+            "temperature": self.temperature if temperature is None else temperature,
             "response_format": {
                 "type": "json_schema",
                 "json_schema": {
                     "name": "recipe",
-                    "schema": prompts.recipe_json_schema(),
+                    "schema": schema if schema is not None else prompts.recipe_json_schema(),
                     "strict": True,
                 },
             },
@@ -56,9 +61,15 @@ class ChatCompletionsClient(LLMClient):
         async with httpx.AsyncClient() as client:
             return await client.post(self.url, json=payload, headers=headers, timeout=TIMEOUT_S)
 
-    async def _complete(self, messages: list[dict[str, str]], req: Optional[RecipeRequest]) -> str:
+    async def _complete(
+        self,
+        messages: list[dict[str, str]],
+        req: Optional[RecipeRequest],
+        schema: Optional[dict[str, Any]] = None,
+        temperature: Optional[float] = None,
+    ) -> str:
         try:
-            resp = await self._post(self._payload(messages))
+            resp = await self._post(self._payload(messages, schema, temperature))
         except httpx.TimeoutException:
             logger.warning("%s request timed out", self.provider)
             raise LLMError("AI neodpověděla včas. Zkuste to prosím znovu.") from None

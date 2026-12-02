@@ -44,10 +44,10 @@ def _row_values(data: RecipeContent) -> dict:
 def _write_ingredients(conn: sqlite3.Connection, recipe_id: int, ingredients: Iterable[Ingredient]) -> None:
     conn.execute("DELETE FROM recipe_ingredients WHERE recipe_id = ?", (recipe_id,))
     conn.executemany(
-        "INSERT INTO recipe_ingredients (recipe_id, position, name, quantity, unit, category) "
-        "VALUES (?, ?, ?, ?, ?, ?)",
+        "INSERT INTO recipe_ingredients (recipe_id, position, name, quantity, unit, category, source_text) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?)",
         [
-            (recipe_id, pos, i.name, i.quantity, i.unit, i.category)
+            (recipe_id, pos, i.name, i.quantity, i.unit, i.category, getattr(i, "source_text", "") or "")
             for pos, i in enumerate(ingredients)
         ],
     )
@@ -127,12 +127,13 @@ def _hydrate(conn: sqlite3.Connection, rows: list[sqlite3.Row]) -> list[Recipe]:
     by_recipe: dict[int, list[dict]] = {i: [] for i in ids}
     marks = ", ".join("?" for _ in ids)
     for ing in conn.execute(
-        f"SELECT recipe_id, name, quantity, unit, category FROM recipe_ingredients "
+        f"SELECT recipe_id, name, quantity, unit, category, source_text FROM recipe_ingredients "
         f"WHERE recipe_id IN ({marks}) ORDER BY recipe_id, position",
         ids,
     ):
         by_recipe[ing["recipe_id"]].append(
-            {"name": ing["name"], "quantity": ing["quantity"], "unit": ing["unit"], "category": ing["category"]}
+            {"name": ing["name"], "quantity": ing["quantity"], "unit": ing["unit"], "category": ing["category"],
+             "source_text": ing["source_text"]}
         )
     recipes = []
     for row in rows:

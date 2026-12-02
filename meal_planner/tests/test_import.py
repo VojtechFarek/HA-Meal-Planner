@@ -150,7 +150,7 @@ def test_json_ld_recipe():
         "recipeIngredient": ["500 g hovězí svíčkové", "2 mrkve"],
         "recipeInstructions": [{"@type": "HowToStep", "text": "Maso opečte."}, "Zeleninu podlijte."],
     }))
-    assert text.splitlines()[0] == "Svíčková"
+    assert text.splitlines()[0] == "Název: Svíčková"
     assert "Porce: 4 porce" in text and "- 500 g hovězí svíčkové" in text
     assert "1. Maso opečte." in text and "2. Zeleninu podlijte." in text
     assert "Reklama" not in text  # structured data wins over page text
@@ -163,7 +163,7 @@ def test_json_ld_in_graph_with_sections():
          "recipeInstructions": [{"@type": "HowToSection", "name": "Příprava",
                                  "itemListElement": [{"@type": "HowToStep", "text": "Orestujte rýži."}]}]},
     ]}))
-    assert text.startswith("Rizoto") and "Příprava:" in text and "Orestujte rýži." in text
+    assert text.startswith("Název: Rizoto") and "Příprava:" in text and "1. Orestujte rýži." in text
 
 
 def test_plain_page_fallback_skips_scripts_and_navigation():
@@ -206,7 +206,9 @@ def test_extract_does_not_apply_protein_or_taste_rules():
         "title": "Salát", "meal_type": "light", "servings": 2, "prep_time_mins": 5, "cook_time_mins": 0,
         "protein_per_serving_g": 3, "calories_per_serving": 100, "main_protein": "jine", "tags": [],
         "batch_friendly": False, "portable": False, "instructions": "", "advance_prep": [],
-        "ingredients": [{"name": "Houby", "quantity": 100, "unit": "g", "category": "zelenina_ovoce"}],
+        "ingredients": [{"name": "Houby", "quantity": 100, "unit": "g", "category": "zelenina_ovoce",
+                         "source_text": "100 g hub"}],
+        "source_language": "cs",
     })
     assert run(MockLLMClient(responses=[low]).extract_recipe("Salát")).protein_per_serving_g == 3
 

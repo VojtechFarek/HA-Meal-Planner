@@ -227,6 +227,8 @@ def test_provider_request_shape(cls, url, default_model):
     assert fmt["type"] == "json_schema"
     assert fmt["json_schema"]["strict"] is True
     assert fmt["json_schema"]["schema"] == recipe_json_schema()
+    assert body["temperature"] == 0.7  # inventing recipes; imports use 0
+    assert "source_text" not in json.dumps(fmt["json_schema"]["schema"])
 
 
 def test_provider_custom_model_and_retry():

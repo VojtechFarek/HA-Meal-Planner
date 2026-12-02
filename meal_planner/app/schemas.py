@@ -57,13 +57,22 @@ def _text(max_length: int, min_length: int = 0):
     ]
 
 
-class Ingredient(BaseModel):
+class DraftIngredient(BaseModel):
+    """An ingredient as the AI returns it for a generated recipe."""
+
     model_config = ConfigDict(extra="forbid")
 
     name: _text(80, 1)
     quantity: float = Field(gt=0, le=100_000)
     unit: Unit
     category: IngredientCategory
+
+
+class Ingredient(DraftIngredient):
+    """A stored ingredient. `source_text` keeps the original wording of an imported
+    amount that had to be converted (e.g. "2 lžíce olivového oleje"); empty otherwise."""
+
+    source_text: _text(150) = ""
 
 
 
@@ -91,9 +100,9 @@ class RecipeContent(BaseModel):
     tags: list[str] = Field(max_length=10)
     batch_friendly: bool
     portable: bool = False  # can be taken to work (box, jar, sandwich)
-    instructions: _text(6000)
+    instructions: _text(20000)
     advance_prep: list[AdvancePrep] = Field(max_length=10)
-    ingredients: list[Ingredient] = Field(min_length=1, max_length=40)
+    ingredients: list[Ingredient] = Field(min_length=1, max_length=60)
 
 
     @field_validator("tags")
@@ -137,6 +146,19 @@ class Recipe(RecipeIn):
 
 class RecipeDraft(RecipeContent):
     """What the LLM must return. Every field is required (strict JSON schema)."""
+
+    ingredients: list[DraftIngredient] = Field(min_length=1, max_length=60)
+
+
+class ImportIngredient(DraftIngredient):
+    source_text: _text(300)  # the source line, verbatim
+
+
+class ImportDraft(RecipeContent):
+    """What the LLM returns for an imported recipe (strict JSON schema)."""
+
+    ingredients: list[ImportIngredient] = Field(min_length=1, max_length=60)
+    source_language: _text(10)  # ISO 639-1 of the source, e.g. "cs", "en"
 
 
 class RecipeRequest(BaseModel):

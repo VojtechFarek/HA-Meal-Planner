@@ -97,8 +97,12 @@ class MockLLMClient(LLMClient):
         self._responses = list(responses) if responses is not None else None
         self._delay_s = delay_s
         self.calls: list[list[dict[str, str]]] = []
+        self.options: list[dict[str, Any]] = []
 
-    async def _complete(self, messages: list[dict[str, str]], req: Optional[RecipeRequest]) -> str:
+    async def _complete(
+        self, messages: list[dict[str, str]], req: Optional[RecipeRequest], **options: Any
+    ) -> str:
+        self.options.append(options)
         self.calls.append(messages)
         if self._delay_s:
             await asyncio.sleep(self._delay_s)
@@ -110,16 +114,36 @@ class MockLLMClient(LLMClient):
 
     @staticmethod
     def _imported(messages: list[dict[str, str]]) -> dict[str, Any]:
-        """Import: title = first line of the source text, so tests can trace it."""
-        text = messages[-1]["content"]
+        """Import: copies the structured source faithfully (title, lines, steps) so tests can
+        trace it; unstructured text -> first line as title, one placeholder ingredient."""
+        text = next((m["content"] for m in messages if m["role"] == "user" and "<recipe>" in m["content"]),
+                    messages[-1]["content"])
         source = text.split("<recipe>", 1)[-1].split("</recipe>", 1)[0].strip()
-        title = (source.splitlines() or [""])[0].strip()[:100] or "Importovaný recept"
+        lines = [line.strip() for line in source.splitlines()]
+        title = next((l[len("Název:"):].strip() for l in lines if l.startswith("Název:")), "")
+        if not title:
+            title = (lines or [""])[0][:100] or "Importovaný recept"
+        ingredients, steps, section = [], [], None
+        for line in lines:
+            if line.startswith("Suroviny"):
+                section = "ing"
+            elif line.startswith("Postup"):
+                section = "steps"
+            elif section == "ing" and line.startswith("- "):
+                raw = line[2:]
+                ingredients.append({"name": raw[:80].capitalize(), "quantity": 100, "unit": "g",
+                                    "category": "ostatni", "source_text": raw})
+            elif section == "steps" and line:
+                steps.append(line)
+        if not ingredients:
+            ingredients = [{"name": "Surovina", "quantity": 100, "unit": "g", "category": "ostatni",
+                            "source_text": "Surovina"}]
         return {
-            "title": title, "meal_type": "main", "servings": 2, "prep_time_mins": 10, "cook_time_mins": 20,
+            "title": title[:100], "meal_type": "main", "servings": 2, "prep_time_mins": 10, "cook_time_mins": 20,
             "protein_per_serving_g": 35, "calories_per_serving": 550, "main_protein": "jine",
             "tags": ["import"], "batch_friendly": False, "portable": False,
-            "instructions": "1. Připravte podle zdroje.", "advance_prep": [],
-            "ingredients": [{"name": "Surovina", "quantity": 100, "unit": "g", "category": "ostatni"}],
+            "instructions": "\n".join(steps) or "1. Připravte podle zdroje.", "advance_prep": [],
+            "ingredients": ingredients, "source_language": "cs",
         }
 
     @staticmethod
