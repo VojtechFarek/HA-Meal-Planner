@@ -135,8 +135,8 @@ def test_switch_to_light_dinners_in_settings(client):
 
 def test_planner_hides_leftover_action_for_light_dinner(client):
     client.post("/settings/cooking", data=_cooking_form())
-    html = client.get(f"/?week={WEEK.isoformat()}").text
-    assert html.count("Zbytky z dřívějška") == 7  # only the 7 lunches
+    assert "Zbytky z dřívějška" in client.get(f"/planner/slot/{WEEK.isoformat()}/lunch").text
+    assert "Zbytky z dřívějška" not in client.get(f"/planner/slot/{WEEK.isoformat()}/dinner").text
     swap = client.get(f"/planner/slot/{WEEK.isoformat()}/dinner/swap").text
     assert "Vajíčka natvrdo na chlebu s cottage" in swap and "chilli" not in swap
 

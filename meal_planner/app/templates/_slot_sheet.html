@@ -1,0 +1,67 @@
+{# Meal sheet: opened by tapping a meal card. v: SlotView. Actions that change the week
+   return #week, which also closes this sheet (close_modal in _week.html). #}
+{% from "_modal.html" import modal %}
+{% from "_slot.html" import leftovers_confirm, slot_badges, protein_line %}
+{% set url = base ~ "/planner/slot/" ~ v.day.isoformat() ~ "/" ~ v.slot_type %}
+{% set confirm = leftovers_confirm(v.leftovers) %}
+{% call modal(slot_name(v.day, v.slot_type)) %}
+  {% if v.recipe %}
+  <div class="mb-4">
+    <p class="text-lg leading-snug font-medium"><span aria-hidden="true">{{ PROTEIN_ICONS[v.recipe.main_protein] }}</span> {{ v.recipe.title }}</p>
+    <p class="mt-1 text-sm text-muted">{{ protein_line(v) }}{% if not v.is_leftover %} · {{ v.recipe.total_time_mins }} min{% endif %}</p>
+    <div class="mt-2 flex flex-wrap gap-1">{{ slot_badges(v, confirm) }}</div>
+    {% if v.is_leftover and v.source %}
+    <p class="mt-2 text-sm text-muted">Uvařeno: {{ slot_name(v.source.date, v.source.slot_type) }}</p>
+    {% endif %}
+  </div>
+
+  <a href="{{ base }}/cookbook/{{ v.recipe.id }}" class="btn-primary mb-4 w-full">{{ icon("cookbook", "size-5") }}Otevřít recept</a>
+  {% endif %}
+
+  <div class="-mx-5 border-y border-line">
+    <button class="menu-item" hx-get="{{ url }}/swap" hx-target="#modal">
+      {{ icon("swap", "size-5 text-muted") }}{{ "Vyměnit za jiný z kuchařky" if v.recipe else "Vybrat z kuchařky" }}
+    </button>
+    {% if ai_enabled %}
+    <button class="menu-item" hx-post="{{ url }}/ai" hx-target="#week" hx-swap="outerHTML"
+            hx-indicator="#sheet-ai-busy" hx-disabled-elt="this" {% if confirm %}hx-confirm="{{ confirm }}"{% endif %}>
+      {{ icon("ai", "size-5 text-muted") }}{{ "Navrhnout jiný (AI)" if v.recipe else "Navrhnout AI" }}
+    </button>
+    <p id="sheet-ai-busy" class="htmx-indicator hidden px-4 pb-2 text-sm text-muted [&.htmx-request]:block"><span class="spinner mr-2" aria-hidden="true"></span>AI vymýšlí recept, může to trvat i minutu…</p>
+    {% endif %}
+    {% if v.is_main %}
+    <button class="menu-item" hx-get="{{ url }}/leftover" hx-target="#modal">
+      {{ icon("leftovers", "size-5 text-muted") }}Zbytky z dřívějška…
+    </button>
+    {% endif %}
+    {% if v.recipe %}
+    <button class="menu-item" hx-post="{{ url }}/favorite" hx-target="#week" hx-swap="outerHTML">
+      {{ icon("star", "size-5 text-warning") if v.recipe.is_favorite else icon("star-outline", "size-5 text-muted") }}{{ "Odebrat z oblíbených" if v.recipe.is_favorite else "Přidat do oblíbených" }}
+    </button>
+    {% endif %}
+  </div>
+
+  {% if v.recipe %}
+  <div class="py-3">
+    <p class="text-sm text-muted">Jak vám chutnalo?</p>
+    <div class="flex gap-1">
+      {% for n in range(1, 6) %}
+      <button class="flex size-11 items-center justify-center text-2xl leading-none {{ 'text-warning' if v.recipe.rating and n <= v.recipe.rating else 'text-muted/60' }}"
+              hx-post="{{ url }}/rate" hx-vals='{"rating": {{ n }}}' hx-target="#week" hx-swap="outerHTML"
+              aria-label="Hodnocení {{ n }} z 5">★</button>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if v.slot %}
+  <div class="flex flex-wrap gap-2 border-t border-line pt-4">
+    <button class="btn-secondary" hx-post="{{ url }}/clear" hx-target="#week" hx-swap="outerHTML"
+            {% if confirm %}hx-confirm="{{ confirm }}"{% endif %}>Vyčistit</button>
+    {% if v.recipe %}
+    <button class="btn-danger" hx-post="{{ url }}/hide" hx-target="#week" hx-swap="outerHTML"
+            hx-confirm="Nechceme: „{{ v.recipe.title }}“ se už nebude plánovat a toto jídlo{{ ' i jeho zbytky' if v.leftovers }} se vyprázdní. Pokračovat?">Nechceme</button>
+    {% endif %}
+  </div>
+  {% endif %}
+{% endcall %}

@@ -210,6 +210,10 @@
   .bottom-tab-active .bottom-tab-pill {
     @apply bg-primary/16 text-primary-fg;
   }
+  /* Bars stay opaque even when the HA theme's card colour is translucent. */
+  .bar-solid {
+    background: linear-gradient(var(--mp-surface), var(--mp-surface)), var(--mp-bg);
+  }
   .pb-safe {
     padding-bottom: env(safe-area-inset-bottom);
   }
@@ -217,6 +221,9 @@
   /* Day chips in the planner (phone) */
   .day-tab {
     @apply flex min-w-12 flex-1 flex-col items-center rounded-2xl border border-line bg-surface px-2 py-1.5 text-center text-muted;
+  }
+  .day-tab-today {
+    @apply border-primary/60 text-primary-fg;
   }
   .day-tab-active {
     @apply border-primary bg-primary text-on-primary;

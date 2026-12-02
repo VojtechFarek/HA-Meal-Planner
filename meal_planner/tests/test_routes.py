@@ -54,8 +54,8 @@ def _recipe_id(c, title_part):
 
 def test_planner_grid(client):
     html = client.get(f"/?week={WEEK}").text
-    assert html.count('class="slot ') == 35
-    assert "Čerstvé maso/ryby: 0 / 3" in html
+    assert html.count('class="slot"') == 35
+    assert "Čerstvé maso 0/3" in html
     assert html.count('data-day-tab="') == 7
     assert "1. 6. – 7. 6. 2026" in html
 
@@ -71,7 +71,7 @@ def test_generate_no_ai(client):
     # First week from scratch: Tuesday has no earlier batch to eat and no quick meal left.
     assert len(re.findall(r"<li>[^<]*(oběd|večeře):", html)) == 2
     assert len(_slots(client)) == 33
-    assert "Čerstvé maso/ryby: 3 / 3" in html
+    assert "Čerstvé maso 3/3" in html
     assert "🍳 Vaří se" in html and "Zbytky / rychlovka" in html
     # The next week builds on this week's weekend batches and fills completely.
     resp = client.post("/planner/generate", data={"week": "2026-06-08"})
@@ -95,7 +95,7 @@ def test_generate_with_ai_runs_step_by_step(ai_client):
     assert len(drafts) == steps and all(d.source == "ai" for d in drafts)
     assert "AI návrh" in html
     # The fridge budget held: the mock gives a meatless recipe once meat is used up.
-    assert "Čerstvé maso/ryby: 3 / 3" in html
+    assert "Čerstvé maso 3/3" in html
 
 
 def test_ai_step_skips_slot_filled_meanwhile(ai_client):
@@ -314,3 +314,21 @@ def test_editor_pages_render(client):
     html = client.get(f"/cookbook/{rid}/edit").text
     assert html.count('name="ing_name"') == 8 + 1  # 8 rows + the <template> row
     assert client.get("/cookbook/9999").status_code == 404
+
+
+def test_meal_cards_open_the_meal_sheet(client):
+    html = client.get(f"/?week={WEEK}").text
+    assert len(re.findall(r'hx-get="/planner/slot/[\d-]+/\w+"', html)) == 35  # every card, empty or planned
+    assert "slot-menu" in html  # only the week menu (Vyčistit týden) is left as a dropdown
+    assert html.count("details class=\"slot-menu") == 1
+
+
+def test_meal_sheet_for_empty_main_slot(client):
+    html = client.get(f"/planner/slot/{WEEK}/lunch").text
+    assert "Vybrat z kuchařky" in html and "Zbytky z dřívějška" in html
+    assert "Vyčistit" not in html  # nothing to clear yet
+
+
+def test_meal_sheet_bad_slot_404(client):
+    assert client.get(f"/planner/slot/{WEEK}/brunch").status_code == 404
+    assert client.get("/planner/slot/not-a-date/lunch").status_code == 404

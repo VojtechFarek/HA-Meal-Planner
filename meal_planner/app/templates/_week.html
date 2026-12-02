@@ -1,36 +1,42 @@
 {% from "_slot.html" import slot_cell %}
 {% set ws = view.week_start.isoformat() %}
 <div id="week" data-today="{{ view.today.isoformat() }}">
-  <div class="mb-4 flex flex-wrap items-center gap-3">
-    <div class="flex items-center gap-1">
-      <a href="{{ base }}/?week={{ view.prev_week.isoformat() }}" class="btn-icon" aria-label="Předchozí týden">{{ icon("prev") }}</a>
-      <h1 class="min-w-44 text-center text-lg font-semibold">{{ view.week_start|cz_date }} – {{ view.week_end|cz_date }} {{ view.week_end.year }}</h1>
+  {% set over = view.fridge_used > view.fridge_max %}
+  {% set this_week = view.week_start <= view.today <= view.week_end %}
+  <div class="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+    <div class="flex min-w-0 items-center">
+      <a href="{{ base }}/?week={{ view.prev_week.isoformat() }}" class="btn-icon -ml-3" aria-label="Předchozí týden">{{ icon("prev") }}</a>
+      <h1 class="text-center text-lg font-semibold whitespace-nowrap">{{ view.week_start|cz_date }} – {{ view.week_end|cz_date }} {{ view.week_end.year }}</h1>
       <a href="{{ base }}/?week={{ view.next_week.isoformat() }}" class="btn-icon" aria-label="Další týden">{{ icon("next") }}</a>
-      <a href="{{ base }}/" class="btn-ghost text-sm">Dnes</a>
+      {% if not this_week %}<a href="{{ base }}/" class="btn-ghost text-sm">Dnes</a>{% endif %}
     </div>
 
-    {% set over = view.fridge_used > view.fridge_max %}
-    <span class="rounded-full px-3 py-1 text-sm {{ 'bg-error/14 text-error-fg' if over else ('bg-warning/18 text-warning-fg' if view.fridge_used == view.fridge_max else 'bg-surface-2 text-fg') }}"
-          title="Kolikrát se tento týden vaří z čerstvého masa nebo ryb (zbytky se nepočítají)">
-      Čerstvé maso/ryby: {{ view.fridge_used }} / {{ view.fridge_max }}
-    </span>
-
-    <div class="ml-auto flex gap-2">
+    <div class="flex w-full items-center gap-2 sm:ml-auto sm:w-auto">
+      <span class="badge mr-auto py-1 whitespace-nowrap sm:order-first {{ 'badge-danger' if over else ('badge-warning' if view.fridge_used == view.fridge_max else 'badge-neutral') }}"
+            title="Kolikrát se tento týden vaří z čerstvého masa nebo ryb (zbytky se nepočítají)">
+        {{ icon("meat", "size-4") }}Čerstvé maso {{ view.fridge_used }}/{{ view.fridge_max }}
+      </span>
       <button class="btn-primary"
               hx-post="{{ base }}/planner/generate" hx-vals='{"week": "{{ ws }}"}'
               hx-target="#week" hx-swap="outerHTML" hx-indicator="#week-busy" hx-disabled-elt="this">
-        Naplánovat týden
+        <span class="hidden sm:inline">{{ icon("auto", "size-5") }}</span>Naplánovat týden
       </button>
-      <button class="btn-secondary"
-              hx-post="{{ base }}/planner/clear-week" hx-vals='{"week": "{{ ws }}"}'
-              hx-target="#week" hx-swap="outerHTML"
-              hx-confirm="Opravdu vyčistit celý týden? Zbytky navázané na tento týden se smažou také.">
-        Vyčistit týden
-      </button>
+      <details class="slot-menu relative">
+        <summary class="btn-icon -mr-3 cursor-pointer" aria-label="Další akce">{{ icon("more") }}</summary>
+        <div class="absolute right-0 z-30 mt-1 w-56 rounded-card border border-line bg-surface py-1 shadow-lg">
+          <button class="menu-item text-error-fg"
+                  hx-post="{{ base }}/planner/clear-week" hx-vals='{"week": "{{ ws }}"}'
+                  hx-target="#week" hx-swap="outerHTML"
+                  hx-confirm="Opravdu vyčistit celý týden? Zbytky navázané na tento týden se smažou také.">
+            {{ icon("clear", "size-5") }}Vyčistit týden
+          </button>
+        </div>
+      </details>
     </div>
   </div>
 
-  <div id="week-busy" class="htmx-indicator mb-3 text-sm text-muted">Plánuji…</div>
+  {# Fixed, so the hidden indicator takes no room in the layout. #}
+  <div id="week-busy" class="htmx-indicator pointer-events-none fixed inset-x-0 top-3 z-40 mx-auto flex w-fit items-center gap-2 rounded-full bg-fg px-4 py-2 text-sm text-bg shadow-lg"><span class="spinner" aria-hidden="true"></span>Plánuji…</div>
 
   {% if ai_step %}
   <form class="mb-4 note-info flex items-center gap-3"
@@ -61,23 +67,24 @@
   {# Mobile: one day at a time #}
   <div class="mb-3 flex gap-1 overflow-x-auto md:hidden" role="tablist">
     {% for d in view.days %}
-    <button type="button" class="day-tab" data-day-tab="{{ d.day.isoformat() }}" role="tab">
+    <button type="button" class="day-tab {{ 'day-tab-today' if d.day == view.today }}" data-day-tab="{{ d.day.isoformat() }}" role="tab"
+            {% if d.day == view.today %}aria-label="{{ d.day|day_name(true) }} (dnes)"{% endif %}>
       <span class="block text-xs">{{ d.day|day_name }}</span>
       <span class="block font-medium">{{ d.day.day }}.</span>
     </button>
     {% endfor %}
   </div>
 
-  <div class="md:grid md:grid-cols-7 md:gap-2">
+  <div class="day-swipe md:grid md:grid-cols-2 md:gap-4 lg:grid-cols-7 lg:gap-2">
     {% for d in view.days %}
     {% set is_today = d.day == view.today %}
     <section class="day-col" data-day="{{ d.day.isoformat() }}" aria-label="{{ d.day|day_name(true) }} {{ d.day|cz_date }}">
-      <h2 class="mb-1 flex items-baseline justify-between px-1 text-sm {{ 'text-primary-fg font-semibold' if is_today else 'text-muted font-medium' }}">
+      <h2 class="mb-1 hidden items-baseline justify-between px-1 text-sm md:flex {{ 'text-primary-fg font-semibold' if is_today else 'text-muted font-medium' }}">
         <span>{{ d.day|day_name(true) }}</span><span>{{ d.day|cz_date }}</span>
       </h2>
       {% if view.cooking_days_set %}
       <p class="mb-2 px-1 text-xs {{ 'text-primary-fg' if d.is_cooking_day else 'text-muted' }}">
-        {{ "🍳 Vaří se" if d.is_cooking_day else "Zbytky / rychlovka" }}
+        {{ "🍳 Vaří se" if d.is_cooking_day else "Zbytky / rychlovka" }}<span class="md:hidden"> · {{ d.day|day_name(true) }} {{ d.day|cz_date }}</span>
       </p>
       {% endif %}
 

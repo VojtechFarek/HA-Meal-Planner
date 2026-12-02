@@ -70,8 +70,8 @@ def test_hide_from_planner_clears_slot_and_leftovers(client):
     with client.app.state.db.connection() as conn:
         source = slots_repo.get(conn, date(2026, 6, 8), "lunch")
     client.post("/planner/slot/2026-06-09/lunch/leftover", data={"source_slot_id": source.id})
-    week_html = client.get(f"/?week={WEEK}").text
-    assert "Nechceme: „Hovězí chilli con carne“ se už nebude plánovat a toto jídlo i jeho zbytky se vyprázdní" in week_html
+    sheet = client.get(f"/planner/slot/{WEEK}/lunch").text
+    assert "Nechceme: „Hovězí chilli con carne“ se už nebude plánovat a toto jídlo i jeho zbytky se vyprázdní" in sheet
 
     resp = client.post(f"/planner/slot/{WEEK}/lunch/hide")
     assert "Kuchařce" in json.loads(resp.headers["HX-Trigger"])["toast"]["message"]
@@ -86,11 +86,14 @@ def test_actions_on_empty_slot_404(client):
         assert client.post(f"/planner/slot/{WEEK}/dinner/{action}", data=data).status_code == 404
 
 
-def test_menu_shows_feedback_only_for_planned_meals(client):
+def test_sheet_shows_feedback_only_for_planned_meals(client):
     _plan(client, "lunch", _recipe(client, "chilli").id)
-    html = client.get(f"/?week={WEEK}").text
-    assert html.count("Jak vám chutnalo?") == 1
-    assert html.count(">Nechceme</button>") == 1
+    planned = client.get(f"/planner/slot/{WEEK}/lunch").text
+    assert "Jak vám chutnalo?" in planned and ">Nechceme</button>" in planned
+    assert "Otevřít recept" in planned
+    empty = client.get(f"/planner/slot/{WEEK}/dinner").text
+    assert "Jak vám chutnalo?" not in empty and "Nechceme" not in empty
+    assert "Vybrat z kuchařky" in empty
 
 
 # --- Generator & swap window ---------------------------------------------------------------------

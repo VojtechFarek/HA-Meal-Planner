@@ -242,12 +242,37 @@
       el.setAttribute("aria-selected", active ? "true" : "false");
     });
   }
+  function showDay(day) {
+    sessionStorage.setItem("mp-day", day);
+    applyDay();
+    var tab = document.querySelector('[data-day-tab="' + day + '"]');
+    if (tab && tab.scrollIntoView) tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
   document.addEventListener("click", function (e) {
     var tab = e.target.closest("[data-day-tab]");
-    if (!tab) return;
-    sessionStorage.setItem("mp-day", tab.getAttribute("data-day-tab"));
-    applyDay();
+    if (tab) showDay(tab.getAttribute("data-day-tab"));
   });
+
+  // Swipe left/right on the day (phone) moves to the next/previous day. Touches that start
+  // near the screen edge are left alone (system back gestures), as are mostly vertical ones.
+  var swipe = null;
+  document.addEventListener("touchstart", function (e) {
+    var area = e.target.closest && e.target.closest(".day-swipe");
+    var t = e.touches[0];
+    swipe = (area && e.touches.length === 1 && t.clientX > 24 && t.clientX < window.innerWidth - 24)
+      ? { x: t.clientX, y: t.clientY } : null;
+  }, { passive: true });
+  document.addEventListener("touchend", function (e) {
+    if (!swipe || window.matchMedia("(min-width: 48rem)").matches) { swipe = null; return; }
+    var t = e.changedTouches[0];
+    var dx = t.clientX - swipe.x, dy = t.clientY - swipe.y;
+    swipe = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    var tabs = Array.prototype.slice.call(document.querySelectorAll("[data-day-tab]"));
+    var i = tabs.findIndex(function (el) { return el.classList.contains("day-tab-active"); });
+    var next = tabs[i + (dx < 0 ? 1 : -1)];
+    if (i >= 0 && next) showDay(next.getAttribute("data-day-tab"));
+  }, { passive: true });
   document.addEventListener("DOMContentLoaded", applyDay);
   document.addEventListener("htmx:afterSettle", applyDay);
 })();
