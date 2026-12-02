@@ -45,7 +45,7 @@
   // Close open action menus (<details>) when clicking elsewhere or choosing an item.
   document.addEventListener("click", function (e) {
     document.querySelectorAll("details.slot-menu[open]").forEach(function (menu) {
-      if (!menu.contains(e.target) || e.target.closest(".menu-item")) menu.removeAttribute("open");
+      if (!menu.contains(e.target) || e.target.closest(".menu-item:not(label)")) menu.removeAttribute("open");
     });
   });
 

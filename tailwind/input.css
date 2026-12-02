@@ -214,6 +214,15 @@
   .bar-solid {
     background: linear-gradient(var(--mp-surface), var(--mp-surface)), var(--mp-bg);
   }
+  /* Settings sections land below the sticky section bar when jumped to. */
+  [id$="-settings"] {
+    scroll-margin-top: 4.5rem;
+  }
+  @media (min-width: 48rem) {
+    [id$="-settings"] {
+      scroll-margin-top: 7.5rem;
+    }
+  }
   .pb-safe {
     padding-bottom: env(safe-area-inset-bottom);
   }

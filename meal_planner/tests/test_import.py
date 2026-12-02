@@ -277,12 +277,14 @@ def test_import_errors(client, data, message):
 
 def test_import_needs_ai(tmp_path):
     with TestClient(create_app(Config(dev_mode=True, data_dir=tmp_path)), headers=HX) as c:
-        assert "Přidat recept, který znáte" not in c.get("/cookbook").text
+        assert "Přidat recept, který znáte" not in c.get("/cookbook/add").text
+        assert "Import" not in c.get("/cookbook/add?mode=import").text  # falls back to the choice
         assert "AI" in _toast(c.post("/cookbook/import", data={"text": "Guláš " * 20}))["message"]
 
 
 def test_import_form_shown_with_ai(client):
-    assert "Přidat recept, který znáte" in client.get("/cookbook").text
+    assert "Přidat recept, který znáte" in client.get("/cookbook/add").text
+    assert 'hx-post="/cookbook/import"' in client.get("/cookbook/add?mode=import").text
 
 
 def test_dns_rebinding_blocked_by_peer_check():

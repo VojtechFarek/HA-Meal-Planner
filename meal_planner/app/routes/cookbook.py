@@ -69,6 +69,14 @@ def cookbook_list(request: Request):
     return render(request, "_recipe_list.html", **_list_context(request))
 
 
+@router.get("/cookbook/add")
+def cookbook_add_sheet(request: Request, mode: str = ""):
+    """The 'Přidat' sheet: choose how to add a recipe, then the AI or import form in the same sheet."""
+    if mode not in ("ai", "import") or request.app.state.llm is None:
+        mode = ""
+    return render(request, "_add_sheet.html", mode=mode)
+
+
 # --- AI generator ----------------------------------------------------------------------------
 
 def _protein_target(conn, meal_type: str) -> float:

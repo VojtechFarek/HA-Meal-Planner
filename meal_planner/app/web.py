@@ -4,6 +4,7 @@ the Czech labels for the domain enums."""
 from __future__ import annotations
 
 import json
+import re
 from datetime import date
 from pathlib import Path
 from typing import Any, Optional
@@ -115,7 +116,26 @@ _env = jinja2.Environment(
     trim_blocks=True,
     lstrip_blocks=True,
 )
-_env.filters.update(num=num, cz_date=cz_date, day_name=day_name)
+_STEP = re.compile(r"^\s*(\d{1,2})[.)]\s+(.*)$")
+
+
+def steps(instructions: str) -> list[dict]:
+    """Split recipe instructions into display steps: numbered lines ("1. …") get their number,
+    lines ending with ":" are section headings, anything else is a plain paragraph."""
+    result = []
+    for line in (instructions or "").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        m = _STEP.match(line)
+        if m:
+            result.append({"number": int(m.group(1)), "text": m.group(2), "heading": False})
+        else:
+            result.append({"number": None, "text": line, "heading": line.endswith(":") and len(line) <= 80})
+    return result
+
+
+_env.filters.update(num=num, cz_date=cz_date, day_name=day_name, steps=steps)
 _env.globals.update(
     MEAL_TYPES=MEAL_TYPES,
     SLOT_TYPES=SLOT_TYPES,
