@@ -20,7 +20,7 @@ def slot_order(day: date, slot_type: str) -> tuple[date, int]:
 
 
 def can_be_source(recipe: Optional[Recipe]) -> bool:
-    return recipe is not None and recipe.meal_type == "main" and recipe.batch_friendly
+    return recipe is not None and "main" in recipe.meal_types and recipe.batch_friendly
 
 
 def leftover_violations(

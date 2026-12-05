@@ -64,7 +64,7 @@
 </dl>
 
 <div class="mb-4 flex flex-wrap gap-1.5">
-  <span class="badge badge-neutral">{{ MEAL_TYPE_LABELS[r.meal_type] }}</span>
+  {% for t in r.meal_types %}<span class="badge badge-neutral">{{ MEAL_TYPE_LABELS[t] }}</span>{% endfor %}
   <span class="badge badge-neutral">{{ MAIN_PROTEIN_LABELS[r.main_protein] }}</span>
   <span class="badge badge-neutral">Příprava {{ r.prep_time_mins }} min · vaření {{ r.cook_time_mins }} min</span>
   {% if r.batch_friendly %}<span class="badge badge-info">Do zásoby</span>{% endif %}

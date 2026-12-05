@@ -130,6 +130,20 @@ class RecipeIn(RecipeContent):
     notes: str = Field(default="", max_length=4000)
     rating: Optional[int] = Field(default=None, ge=1, le=5)
     is_favorite: bool = False
+    # Other meal types the recipe also fits (e.g. a yogurt bowl: breakfast + snack).
+    also_meal_types: list[MealType] = Field(default_factory=list, max_length=4)
+
+    @model_validator(mode="after")
+    def _clean_also_meal_types(self) -> "RecipeIn":
+        cleaned = [t for t in MEAL_TYPES if t in self.also_meal_types and t != self.meal_type]
+        if cleaned != self.also_meal_types:
+            object.__setattr__(self, "also_meal_types", cleaned)
+        return self
+
+    @property
+    def meal_types(self) -> list[str]:
+        """Primary meal type first, then the extra ones."""
+        return [self.meal_type, *[t for t in (self.also_meal_types or []) if t != self.meal_type]]
 
 
 class Recipe(RecipeIn):
@@ -224,6 +238,9 @@ class HouseholdSettings(BaseModel):
     fridge_max_fresh_meat_per_week: int = Field(default=3, ge=0, le=21)
     leftover_max_days: int = Field(default=3, ge=1, le=7)
     no_repeat_days: int = Field(default=7, ge=0, le=60)
+    # Breakfasts and snacks: keep the same recipe this many days in a row (1 = change daily).
+    # A run also ends between work days and days off (see work_days).
+    small_meal_run_days: int = Field(default=3, ge=1, le=7)
     new_ai_recipes_per_week: int = Field(default=2, ge=0, le=14)
     # None = automatic: chosen by dinner_style (see effective_slot_protein_share).
     slot_protein_share: Optional[dict[SlotType, float]] = None

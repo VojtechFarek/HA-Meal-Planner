@@ -158,6 +158,8 @@ async def save_planning(request: Request):
         "new_ai_recipes_per_week": _num(form.get("new_ai_recipes_per_week")),
         "slot_protein_share": shares,
         "order_warning_days": warn_days,
+        # Missing (an older open page) or empty: keep the stored value.
+        **({"small_meal_run_days": run} if (run := _num(form.get("small_meal_run_days"))) is not None else {}),
     })
     return _section(request, "_planning_settings.html", errors=errors, headers=SAVED)
 

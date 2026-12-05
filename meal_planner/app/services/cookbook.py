@@ -8,7 +8,7 @@ from typing import Any, Iterable, Optional
 from pydantic import ValidationError
 
 from ..normalize import fold
-from ..schemas import Recipe, RecipeIn
+from ..schemas import MEAL_TYPES, Recipe, RecipeIn
 
 
 @dataclass
@@ -31,7 +31,7 @@ def filter_recipes(recipes: Iterable[Recipe], f: RecipeFilter) -> list[Recipe]:
     needle = fold(f.q) if f.q.strip() else ""
     result = []
     for r in recipes:
-        if f.meal_type and r.meal_type != f.meal_type:
+        if f.meal_type and f.meal_type not in r.meal_types:
             continue
         if f.main_protein and r.main_protein != f.main_protein:
             continue
@@ -57,6 +57,7 @@ def filter_recipes(recipes: Iterable[Recipe], f: RecipeFilter) -> list[Recipe]:
 FIELD_LABELS = {
     "title": "Název",
     "meal_type": "Typ jídla",
+    "also_meal_types": "Hodí se také jako",
     "servings": "Počet porcí",
     "prep_time_mins": "Příprava",
     "cook_time_mins": "Vaření",
@@ -85,7 +86,7 @@ def recipe_to_form(recipe: Optional[RecipeIn] = None, **defaults: Any) -> dict[s
             "title": "", "meal_type": "main", "servings": 2, "prep_time_mins": 10, "cook_time_mins": 20,
             "protein_per_serving_g": "", "calories_per_serving": "", "main_protein": "jine",
             "tags": "", "batch_friendly": False, "portable": False, "instructions": "", "notes": "", "rating": "",
-            "is_favorite": False,
+            "is_favorite": False, "also_meal_types": [],
             "ingredients": [{"name": "", "quantity": "", "unit": "g", "category": "zelenina_ovoce", "source_text": ""}],
             "advance_prep": [],
         }
@@ -107,6 +108,7 @@ def recipe_to_form(recipe: Optional[RecipeIn] = None, **defaults: Any) -> dict[s
         "notes": recipe.notes,
         "rating": recipe.rating or "",
         "is_favorite": recipe.is_favorite,
+        "also_meal_types": list(recipe.also_meal_types or []),
         "ingredients": [
             {"name": i.name, "quantity": _num_str(i.quantity), "unit": i.unit, "category": i.category,
              "source_text": getattr(i, "source_text", "") or ""}
@@ -160,6 +162,7 @@ def form_to_values(form: Any) -> dict[str, Any]:
         "notes": (form.get("notes") or "").replace("\r\n", "\n").strip(),
         "rating": get("rating"),
         "is_favorite": form.get("is_favorite") == "on",
+        "also_meal_types": [t for t in form.getlist("also_meal_types") if t in MEAL_TYPES],
         "ingredients": ingredients,
         "advance_prep": advance_prep,
     }

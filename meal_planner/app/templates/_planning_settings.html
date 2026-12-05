@@ -4,12 +4,16 @@
   <h2 class="font-medium">Plánování</h2>
   {% include "_settings_errors.html" %}
 
-  <div class="grid gap-3 sm:grid-cols-3">
+  <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
     <label class="field">Čerstvé maso/ryby: max. vaření za týden
       <input name="fridge_max_fresh_meat_per_week" type="number" min="0" max="21" value="{{ h.fridge_max_fresh_meat_per_week }}" class="input">
     </label>
     <label class="field">Hlavní jídlo neopakovat do (dní)
       <input name="no_repeat_days" type="number" min="0" max="60" value="{{ h.no_repeat_days }}" class="input">
+    </label>
+    <label class="field">Stejná snídaně a svačina (dní po sobě)
+      <input name="small_meal_run_days" type="number" min="1" max="7" value="{{ h.small_meal_run_days }}" class="input">
+      <span class="mt-1 block text-xs text-muted">1 = každý den jiná. O víkendu začne nová.</span>
     </label>
     <label class="field">Nových receptů od AI týdně
       <input name="new_ai_recipes_per_week" type="number" min="0" max="14" value="{{ h.new_ai_recipes_per_week }}" class="input">

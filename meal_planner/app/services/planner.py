@@ -44,6 +44,10 @@ BONUS_GOOD_RATING = 1.0
 PENALTY_BAD_RATING = 2.0  # rating 1-2
 BONUS_BATCH_ON_COOKING_DAY = 2.5
 JITTER = 0.5
+# Breakfasts and snacks: keep yesterday's recipe while the run is shorter than the setting.
+# Must beat the protein/tag/nearby penalties a repeated recipe collects.
+BONUS_CONTINUE_RUN = 6.0
+SMALL_MEAL_SLOTS = ("breakfast", "snack_am", "snack_pm")
 
 
 def week_start_of(day: date) -> date:
@@ -79,7 +83,8 @@ class PlanState:
         candidates: dict[str, list[Recipe]] = {"breakfast": [], "snack": [], "main": [], "light": []}
         for recipe in saved:
             if not recipe.hidden:  # "Nechceme": never planned again
-                candidates[recipe.meal_type].append(recipe)
+                for meal_type in recipe.meal_types:
+                    candidates[meal_type].append(recipe)
         return cls(
             persons=persons_repo.list_persons(conn),
             settings=settings,
@@ -105,6 +110,25 @@ class PlanState:
     def is_cooking_day(self, day: date) -> bool:
         days = self.settings.cooking_days
         return not days or day.weekday() in days
+
+    def is_work_day(self, day: date) -> bool:
+        days = self.settings.work_days
+        return not days or day.weekday() in days
+
+    def run_length(self, last_day: date, slot_type: str) -> int:
+        """How many days in a row, ending on `last_day`, the same recipe is in this slot.
+        A run never spans a switch between work days and days off."""
+        recipe = self.recipe_at(last_day, slot_type)
+        if recipe is None:
+            return 0
+        length, day = 1, last_day - timedelta(days=1)
+        while length < 7 and self.is_work_day(day) == self.is_work_day(last_day):
+            other = self.recipe_at(day, slot_type)
+            if other is None or other.id != recipe.id:
+                break
+            length += 1
+            day -= timedelta(days=1)
+        return length
 
     def needs_portable_breakfast(self, day: date) -> bool:
         s = self.settings
@@ -151,7 +175,7 @@ def violations(state: PlanState, day: date, slot_type: str, recipe: Recipe) -> l
     """Hard-rule violations (Czech), empty if the recipe may go in this slot."""
     problems = []
     is_main = slot_type in state.settings.main_slots
-    if recipe.meal_type != state.settings.meal_type_for(slot_type):
+    if state.settings.meal_type_for(slot_type) not in recipe.meal_types:
         problems.append("Nehodí se do tohoto políčka.")
     if is_main and state.settings.no_repeat_days > 0:
         window = state.settings.no_repeat_days
@@ -205,8 +229,14 @@ def score(state: PlanState, day: date, slot_type: str, recipe: Recipe) -> float:
                 other = state.recipe_at(day, other_type)
                 if other and other.id == recipe.id:
                     value -= PENALTY_SAME_RECIPE_SAME_DAY
-        if same_type_yesterday and same_type_yesterday.id == recipe.id:
-            value -= PENALTY_SAME_RECIPE_YESTERDAY
+        continuing = same_type_yesterday is not None and same_type_yesterday.id == recipe.id
+        run_days = state.settings.small_meal_run_days if slot_type in SMALL_MEAL_SLOTS else 1
+        if continuing:
+            if (run_days > 1 and state.is_work_day(yesterday) == state.is_work_day(day)
+                    and state.run_length(yesterday, slot_type) < run_days):
+                value += BONUS_CONTINUE_RUN  # same breakfast/snack a few days in a row
+            else:
+                value -= PENALTY_SAME_RECIPE_YESTERDAY
         for offset in range(-3, 4):
             if offset == 0:
                 continue

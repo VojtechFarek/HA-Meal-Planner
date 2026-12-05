@@ -25,6 +25,17 @@
         {% for t in MEAL_TYPES %}<option value="{{ t }}" {{ 'selected' if v.meal_type == t }}>{{ MEAL_TYPE_LABELS[t] }}</option>{% endfor %}
       </select>
     </label>
+    <fieldset class="sm:col-span-2 lg:col-span-4">
+      <legend class="field">Hodí se také jako</legend>
+      <div class="mt-1 flex flex-wrap gap-2">
+        {% for t in MEAL_TYPES %}
+        <label class="chip cursor-pointer has-[:checked]:border-primary has-[:checked]:bg-primary/12 has-[:checked]:text-primary-fg">
+          <input type="checkbox" name="also_meal_types" value="{{ t }}" class="sr-only" {{ 'checked' if t in v.also_meal_types }}>{{ MEAL_TYPE_LABELS[t] }}
+        </label>
+        {% endfor %}
+      </div>
+      <span class="mt-1 block text-xs text-muted">Např. jogurt s cereáliemi: snídaně i svačina. Plánovač ho pak nabídne i tam (typ jídla nahoře se ignoruje).</span>
+    </fieldset>
     <label class="field">Hlavní bílkovina
       <select name="main_protein" class="input">
         {% for p in MAIN_PROTEINS %}<option value="{{ p }}" {{ 'selected' if v.main_protein == p }}>{{ MAIN_PROTEIN_LABELS[p] }}</option>{% endfor %}

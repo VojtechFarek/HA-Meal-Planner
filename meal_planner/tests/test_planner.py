@@ -161,20 +161,61 @@ def test_leftovers_dont_count_as_uses(conn):
     assert not planner.violations(state, WEEK + timedelta(days=7), "lunch", state.recipes[a])
 
 
-def test_breakfast_and_snacks_may_repeat(conn):
+def _runs(ids):
+    """[a, a, a, b, b] -> [3, 2]"""
+    runs = []
+    for i, x in enumerate(ids):
+        if i and ids[i - 1] == x:
+            runs[-1] += 1
+        else:
+            runs.append(1)
+    return runs
+
+
+def test_breakfast_and_snacks_repeat_in_short_runs(conn):
+    """Default: the same breakfast/snack up to 3 days in a row; a new run at the weekend."""
     result = _generate(conn)
     slots = _week_slots(conn)
-    breakfast_ids = [slots[(d, "breakfast")].recipe_id for d in planner.week_dates(WEEK)]
+    days = planner.week_dates(WEEK)
     state = planner.PlanState.load(conn, WEEK)
-    workday_ids = breakfast_ids[:5]
-    # Work days: only breakfasts you can take to work (3 seeds), so they repeat.
-    assert all(state.recipes[i].portable for i in workday_ids)
-    assert len(set(workday_ids)) == 3
-    # variety: never the same breakfast two days in a row
-    assert all(x != y for x, y in zip(breakfast_ids, breakfast_ids[1:]))
-    for day in planner.week_dates(WEEK):
+    breakfast_ids = [slots[(d, "breakfast")].recipe_id for d in days]
+    # Work days: only breakfasts you can take to work.
+    assert all(state.recipes[i].portable for i in breakfast_ids[:5])
+    assert _runs(breakfast_ids[:5]) == [3, 2]
+    assert breakfast_ids[5] != breakfast_ids[4]  # Saturday starts a new one
+    for slot_type in ("breakfast", "snack_am", "snack_pm"):
+        ids = [slots[(d, slot_type)].recipe_id for d in days]
+        assert max(_runs(ids)) <= 3
+        assert ids[5] != ids[4]  # work week -> weekend boundary
+    for day in days:
         assert slots[(day, "snack_am")].recipe_id != slots[(day, "snack_pm")].recipe_id
     assert not [u for u in result.unfilled if u[1] not in ("lunch", "dinner")]
+
+
+def test_run_length_one_changes_daily(conn):
+    settings_repo.save(conn, HouseholdSettings(small_meal_run_days=1))
+    _generate(conn)
+    slots = _week_slots(conn)
+    for slot_type in ("breakfast", "snack_am", "snack_pm"):
+        ids = [slots[(d, slot_type)].recipe_id for d in planner.week_dates(WEEK)]
+        assert all(x != y for x, y in zip(ids, ids[1:])), slot_type
+
+
+def test_run_continues_into_next_week_only_within_same_day_kind(conn):
+    _generate(conn)
+    _generate(conn, week=WEEK + timedelta(days=7))
+    slots = _week_slots(conn, week=WEEK + timedelta(days=7))
+    sunday = _week_slots(conn)[(WEEK + timedelta(days=6), "breakfast")].recipe_id
+    assert slots[(WEEK + timedelta(days=7), "breakfast")].recipe_id != sunday  # Sun off -> Mon work
+
+
+def test_run_length_respects_work_days(conn):
+    state = planner.PlanState.load(conn, WEEK)
+    recipe = next(iter(state.candidates["breakfast"]))
+    for offset in range(7):  # Mon..Sun the same breakfast
+        state.place(WEEK + timedelta(days=offset), "breakfast", recipe)
+    assert state.run_length(WEEK + timedelta(days=4), "breakfast") == 5  # Mon-Fri
+    assert state.run_length(WEEK + timedelta(days=6), "breakfast") == 2  # Sat-Sun only
 
 
 def test_protein_floor(conn):

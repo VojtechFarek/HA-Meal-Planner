@@ -1,5 +1,5 @@
 name: Jídelníček
-version: "0.7.0"
+version: "0.8.0"
 slug: meal_planner
 description: Plánovač vysokoproteinových jídel a nákupů pro Rohlik.cz
 url: https://github.com/VojtechFarek/HA-Meal-Planner
