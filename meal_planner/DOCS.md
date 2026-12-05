@@ -120,6 +120,8 @@ mode: single
 - **Nákup** sečte suroviny vybraných dnů, vynechá základní suroviny a co máte doma a připíše
   oblíbené značky. **Zkopírovat pro Rohlik** dá text, který vložíte do AI asistenta na Rohlik.cz.
 - Bílkoviny a kalorie jsou **odhad**.
+- **Tisk:** v plánovači ⋮ → **Vytisknout týden** otevře týden jako stránku A4 na výšku.
+  Tlačítko „Vytisknout“ (nebo Ctrl+P). Nejlépe funguje z prohlížeče na počítači.
 - **Vlastní recepty:** Kuchařka → **Přidat** → „Přidat recept, který znáte“: vložte odkaz na recept (většina
   receptových webů funguje nejlépe) nebo zkopírovaný text. AI ho převede a otevře v editoru ke kontrole.
   Doplněk stahuje jen veřejné weby, nikdy adresy z domácí sítě.

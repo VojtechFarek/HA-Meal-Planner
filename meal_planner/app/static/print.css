@@ -1,0 +1,54 @@
+/* Printable week: A4 portrait list. Plain CSS (not Tailwind) so the printout looks the same
+   whatever the app theme; black and white with a few greys. */
+@page { size: A4 portrait; margin: 11mm 12mm; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; color: #1d1d1f; background: #fff; font: 9pt/1.3 Roboto, "Segoe UI", system-ui, sans-serif; }
+.sheet { width: 186mm; min-height: 274mm; display: flex; flex-direction: column; }
+
+header { display: flex; align-items: flex-end; justify-content: space-between; gap: 4mm; border-bottom: 0.6mm solid #1d1d1f; padding-bottom: 2mm; margin-bottom: 1mm; }
+h1 { margin: 0; font-size: 18pt; font-weight: 700; letter-spacing: -0.02em; }
+h1 span { font-weight: 400; color: #6e6e73; }
+.targets { font-size: 8pt; color: #6e6e73; text-align: right; }
+.targets b { color: #1d1d1f; }
+
+.days { flex: 1; display: flex; flex-direction: column; }
+.day { display: grid; grid-template-columns: 24mm 1fr; gap: 3mm; padding: 2mm 0; border-bottom: 0.25mm solid #d2d2d7; flex: 1; break-inside: avoid; }
+.day:last-child { border-bottom: 0; }
+.date .name { font-size: 11pt; font-weight: 700; }
+.date .d { color: #6e6e73; font-size: 8pt; }
+.cook { display: inline-block; margin-top: 1mm; padding: 0.3mm 1.6mm; border-radius: 4mm; background: #1d1d1f; color: #fff; font-size: 6.5pt; font-weight: 600; }
+.prot { margin-top: 1mm; font-size: 6.5pt; color: #6e6e73; line-height: 1.35; }
+
+ul.meals { margin: 0; padding: 0; list-style: none; }
+.meals li { display: grid; grid-template-columns: 17mm 1fr auto; gap: 2mm; align-items: baseline; padding: 0.55mm 0; }
+.slot { font-size: 6.8pt; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #8e8e93; }
+.t { font-weight: 500; }
+.main .t { font-weight: 700; }
+.meta { font-size: 7pt; color: #8e8e93; white-space: nowrap; }
+.same .t, .empty .t { font-weight: 400; color: #8e8e93; }
+.b { display: inline-block; margin-left: 1.5mm; padding: 0.1mm 1.4mm; border-radius: 4mm; font-size: 6.3pt; font-weight: 600; background: #f2f2f4; color: #3a3a3c; vertical-align: 0.2mm; }
+.b.dark { background: #1d1d1f; color: #fff; }
+.left .t::before { content: "↺ "; }
+
+footer { border-top: 0.6mm solid #1d1d1f; padding-top: 2mm; margin-top: 1mm; display: grid; grid-template-columns: 1fr auto; gap: 4mm; }
+footer h2 { margin: 0 0 1mm; font-size: 7.5pt; text-transform: uppercase; letter-spacing: 0.04em; color: #6e6e73; }
+footer ul { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 6mm; font-size: 8pt; }
+footer li { padding: 0.3mm 0; break-inside: avoid; }
+footer li::before { content: "☐ "; color: #6e6e73; }
+footer .meal { color: #8e8e93; }
+.note { font-size: 6.5pt; color: #8e8e93; text-align: right; align-self: end; }
+
+/* Screen: the sheet on a grey desk, with a toolbar that is not printed. */
+.toolbar { display: flex; justify-content: space-between; align-items: center; gap: 3mm; max-width: 210mm; margin: 0 auto 4mm; font-size: 10.5pt; }
+.toolbar a { color: #1d1d1f; text-decoration: none; padding: 2.5mm 3mm; border-radius: 6mm; }
+.toolbar a:hover { background: rgb(0 0 0 / 0.06); }
+.toolbar button { font: inherit; font-weight: 600; border: 0; border-radius: 6mm; padding: 2.5mm 5mm; background: #03a9f4; color: #fff; cursor: pointer; }
+@media screen {
+  body { background: #e5e5ea; padding: 5mm 3mm; }
+  .sheet { background: #fff; padding: 11mm 12mm; width: 210mm; min-height: 297mm; margin: 0 auto; box-shadow: 0 2mm 8mm rgb(0 0 0 / 0.15); }
+  .zoom { overflow-x: auto; }
+}
+@media print {
+  .toolbar { display: none; }
+}

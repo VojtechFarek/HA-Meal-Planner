@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jídelníček {{ view.week_start|cz_date }} – {{ view.week_end|cz_date }} {{ view.week_end.year }}</title>
+  <link rel="stylesheet" href="{{ base }}/static/print.css?v={{ version }}">
+  <script src="{{ base }}/static/app.js?v={{ version }}" defer></script>
+</head>
+<body>
+<nav class="toolbar">
+  <a href="{{ base }}/?week={{ view.week_start.isoformat() }}">← Zpět do plánovače</a>
+  <button type="button" data-print>Vytisknout</button>
+</nav>
+
+{% set persons = view.persons %}
+<div class="zoom">
+<div class="sheet">
+  <header>
+    <h1>Jídelníček <span>{{ view.week_start|cz_date }} – {{ view.week_end|cz_date }} {{ view.week_end.year }}</span></h1>
+    <div class="targets">Cíl bílkovin za den:
+      {% for p in persons %}{{ p.name }} <b>{{ p.daily_protein_target_g }} g</b>{{ " · " if not loop.last }}{% endfor %}</div>
+  </header>
+
+  <div class="days">
+    {% for d, meals in days %}
+    <section class="day">
+      <div class="date">
+        <div class="name">{{ d.day|day_name(true) }}</div>
+        <div class="d">{{ d.day|cz_date }}</div>
+        {% if view.cooking_days_set and d.is_cooking_day %}<span class="cook">🍳 vaří se</span>{% endif %}
+        <div class="prot">{% for p in d.protein %}{{ p.person.name }} {{ p.planned_g|num(0) }} g{% if not loop.last %}<br>{% endif %}{% endfor %}</div>
+      </div>
+      <ul class="meals">
+        {% for m in meals %}
+        {% set v = m.view %}
+        {% set r = v.recipe %}
+        {% if r is none %}
+        <li class="empty"><span class="slot">{{ SLOT_LABELS[v.slot_type] }}</span><span class="t">—</span><span class="meta"></span></li>
+        {% elif m.leftover_from %}
+        <li class="{{ 'main ' if v.is_main }}left"><span class="slot">{{ SLOT_LABELS[v.slot_type] }}</span><span class="t">{{ r.title }}</span><span class="meta">{{ m.leftover_from }}</span></li>
+        {% elif m.same_as_yesterday %}
+        <li class="same"><span class="slot">{{ SLOT_LABELS[v.slot_type] }}</span><span class="t">{{ PROTEIN_ICONS[r.main_protein] }} {{ r.title }}</span><span class="meta">jako včera</span></li>
+        {% else %}
+        <li class="{{ 'main' if v.is_main }}"><span class="slot">{{ SLOT_LABELS[v.slot_type] }}</span><span class="t">{{ PROTEIN_ICONS[r.main_protein] }} {{ r.title }}
+          {%- if r.portable and v.slot_type == "breakfast" %}<span class="b">S sebou</span>{% endif %}
+          {%- if v.leftovers %}<span class="b dark">Vařit na {{ v.leftovers|length + 1 }}×</span>{% endif -%}
+          </span><span class="meta">{% for name, g in v.protein_by_person %}{{ g|num(0) }}{{ " / " if not loop.last }}{% endfor %} g · {{ r.total_time_mins }} min</span></li>
+        {% endif %}
+        {% endfor %}
+      </ul>
+    </section>
+    {% endfor %}
+  </div>
+
+  <footer>
+    <div>
+      {% if prep %}
+      <h2>Připravit předem</h2>
+      <ul>
+        {% for item in prep %}<li><b>{{ item.when }}:</b> {{ item.action }} <span class="meal">({{ item.meal }})</span></li>{% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+    <div class="note">Bílkoviny: {% for p in persons %}{{ p.name }}{{ " / " if not loop.last }}{% endfor %}, odhad<br>Jídelníček · Home Assistant</div>
+  </footer>
+</div>
+</div>
+</body>
+</html>

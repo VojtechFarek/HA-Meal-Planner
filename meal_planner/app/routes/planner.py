@@ -19,7 +19,7 @@ from ..repositories import recipes as recipes_repo
 from ..repositories import settings as settings_repo
 from ..repositories import slots as slots_repo
 from ..schemas import SLOT_TYPES
-from ..services import autoplan, batch, planner
+from ..services import autoplan, batch, planner, printout
 from ..web import render, slot_name, toast
 
 logger = logging.getLogger(__name__)
@@ -59,6 +59,20 @@ def planner_page(request: Request, week: Optional[str] = None):
     with request.app.state.db.connection() as conn:
         view = planner.build_week_view(conn, week_start, today=_today(request))
     return render(request, "planner.html", active="planner", view=view)
+
+
+@router.get("/planner/print")
+def print_week(request: Request, week: Optional[str] = None):
+    """The week as an A4 portrait list, for printing (Ctrl+P or the button on the page)."""
+    week_start = _week(request, week)
+    with request.app.state.db.connection() as conn:
+        view = planner.build_week_view(conn, week_start, today=_today(request))
+        household = settings_repo.load(conn)
+    return render(
+        request, "print_week.html", view=view,
+        days=printout.print_days(view, household.main_slots),
+        prep=printout.prep_items(view),
+    )
 
 
 # --- Slot actions --------------------------------------------------------------------------
