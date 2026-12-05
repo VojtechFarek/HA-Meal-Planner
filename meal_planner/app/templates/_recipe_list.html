@@ -16,7 +16,7 @@
             {% if r.is_favorite %}<span class="text-warning" title="Oblíbené">★</span>{% endif %}
           </span>
           <span class="mt-1 block text-sm text-muted">
-            {{ MEAL_TYPE_LABELS[r.meal_type] }} · {{ r.protein_per_serving_g|num(0) }} g bílkovin · {{ r.total_time_mins }} min
+            {% for t in r.meal_types %}{{ MEAL_TYPE_LABELS[t] }}{{ ", " if not loop.last }}{% endfor %} · {{ r.protein_per_serving_g|num(0) }} g bílkovin · {{ r.total_time_mins }} min
           </span>
           <span class="mt-1.5 flex flex-wrap gap-1 empty:hidden">
             {% if r.hidden %}<span class="badge badge-danger">Nechceme</span>{% endif %}

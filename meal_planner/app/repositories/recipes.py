@@ -10,7 +10,8 @@ from ..schemas import AdvancePrep, Ingredient, Recipe, RecipeContent, RecipeIn
 _COLUMNS = (
     "id, title, meal_type, servings, prep_time_mins, cook_time_mins, protein_per_serving_g, "
     "calories_per_serving, main_protein, tags_json, batch_friendly, portable, instructions, "
-    "advance_prep_json, notes, rating, is_favorite, status, source, created_at, updated_at, hidden"
+    "advance_prep_json, notes, rating, is_favorite, status, source, created_at, updated_at, hidden, "
+    "also_meal_types_json"
 )
 
 
@@ -37,7 +38,10 @@ def _row_values(data: RecipeContent) -> dict:
         ),
     }
     if isinstance(data, RecipeIn):
-        values.update(notes=data.notes, rating=data.rating, is_favorite=int(data.is_favorite))
+        values.update(
+            notes=data.notes, rating=data.rating, is_favorite=int(data.is_favorite),
+            also_meal_types_json=json.dumps(list(data.also_meal_types)),
+        )
     return values
 
 
@@ -139,6 +143,7 @@ def _hydrate(conn: sqlite3.Connection, rows: list[sqlite3.Row]) -> list[Recipe]:
     for row in rows:
         data = dict(row)
         data["tags"] = json.loads(data.pop("tags_json"))
+        data["also_meal_types"] = json.loads(data.pop("also_meal_types_json") or "[]")
         data["advance_prep"] = json.loads(data.pop("advance_prep_json"))
         data["batch_friendly"] = bool(data["batch_friendly"])
         data["is_favorite"] = bool(data["is_favorite"])
@@ -174,8 +179,8 @@ def list_recipes(
 ) -> list[Recipe]:
     where, params = [], []
     if meal_type:
-        where.append("meal_type = ?")
-        params.append(meal_type)
+        where.append("(meal_type = ? OR EXISTS (SELECT 1 FROM json_each(also_meal_types_json) WHERE value = ?))")
+        params.extend([meal_type, meal_type])
     if status:
         where.append("status = ?")
         params.append(status)

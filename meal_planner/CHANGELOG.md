@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0
+
+- Recept může sloužit víc jídlům: v editoru „Hodí se také jako“ (např. jogurt s cereáliemi jako
+  snídaně i svačina). Plánovač ho nabídne i v těchto jídlech, Kuchařka ho najde pod všemi typy.
+- Snídaně a svačiny se už nestřídají každý den: stejná vydrží několik dní po sobě (výchozí 3,
+  Nastavení → Plánování) a nová začne o víkendu. Nákup je pak jednodušší.
+
 ## 0.7.0
 
 - Kuchařka: jedno tlačítko „Přidat“ nabídne napsat vlastní recept, přidat recept z odkazu nebo textu,

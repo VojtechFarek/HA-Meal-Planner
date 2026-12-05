@@ -106,6 +106,10 @@ mode: single
 - **Naplánovat týden** doplní jen prázdná jídla. Ve **vařící dny** vaří větší várky a v ostatní dny
   dá **zbytky** (nejvýše 3 dny staré). Když zbytky nejsou, dá rychlé jídlo.
 - V **pracovní dny** dává jen snídaně, které jde vzít s sebou.
+- **Snídaně a svačiny** nechává stejné několik dní po sobě (výchozí 3), protože se kupují na víc dní.
+  Nová začne i o víkendu. Počet dní změníte v Nastavení → Plánování (1 = každý den jiná).
+- Recept může sloužit **víc jídlům**: v editoru zaškrtněte „Hodí se také jako“ (třeba jogurt
+  s cereáliemi jako snídaně i svačina) a plánovač ho nabídne i tam.
 - **Večeře** může být teplé hlavní jídlo, nebo **lehká / studená** (sendvič, vajíčka na chlebu, wrap,
   salát). Přepíná se v Nastavení → Vaření a chutě. U lehkých večeří se vaří jen obědy a víc bílkovin
   připadne na oběd. Kolik gramů má mít které jídlo, ukazuje Nastavení → Plánování.
@@ -121,7 +125,7 @@ mode: single
   Doplněk stahuje jen veřejné weby, nikdy adresy z domácí sítě.
   Postup českých receptů zůstává doslova, přesná množství se nemění a u převedených
   (lžíce, hrnek…) uvidíte původní znění „Ve zdroji: …“.
-- **Hodnocení:** v menu ⋯ u jídla (nebo na stránce receptu) dejte hvězdičky, ★ oblíbené nebo
+- **Hodnocení:** ťukněte na jídlo v plánovači (nebo otevřete stránku receptu) dejte hvězdičky, ★ oblíbené nebo
   **Nechceme**. Oblíbené a dobře hodnocené recepty plánovač vybírá častěji, špatně hodnocené
   méně často a „Nechceme“ už nikdy. Vrátit je jde v Kuchařce (filtr „Nechceme“).
 - **Automatické plánování** (Nastavení → Automaticky): ve zvolený den a hodinu (výchozí neděle 18:00)
