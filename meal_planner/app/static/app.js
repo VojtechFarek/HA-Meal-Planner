@@ -222,6 +222,11 @@
     });
   });
 
+  // --- Printable week ------------------------------------------------------------------
+  document.addEventListener("click", function (e) {
+    if (e.target.closest("[data-print]")) window.print();
+  });
+
   // --- Planner: one day at a time on mobile ----------------------------------------
   function applyDay() {
     var week = document.getElementById("week");

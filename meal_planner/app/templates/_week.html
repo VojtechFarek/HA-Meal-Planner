@@ -24,6 +24,7 @@
       <details class="slot-menu relative">
         <summary class="btn-icon -mr-3 cursor-pointer" aria-label="Další akce">{{ icon("more") }}</summary>
         <div class="absolute right-0 z-30 mt-1 w-56 rounded-card border border-line bg-surface py-1 shadow-lg">
+          <a class="menu-item" href="{{ base }}/planner/print?week={{ ws }}">{{ icon("print", "size-5 text-muted") }}Vytisknout týden</a>
           <button class="menu-item text-error-fg"
                   hx-post="{{ base }}/planner/clear-week" hx-vals='{"week": "{{ ws }}"}'
                   hx-target="#week" hx-swap="outerHTML"

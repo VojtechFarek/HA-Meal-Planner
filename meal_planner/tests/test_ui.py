@@ -15,7 +15,7 @@ from app.main import create_app
 
 TEMPLATES = Path(__file__).resolve().parents[1] / "app" / "templates"
 STATIC = Path(__file__).resolve().parents[1] / "app" / "static"
-PAGES = ["/", "/cookbook", "/cookbook/new", "/cookbook/1", "/cookbook/1/edit", "/shopping", "/settings"]
+PAGES = ["/", "/planner/print", "/cookbook", "/cookbook/new", "/cookbook/1", "/cookbook/1/edit", "/shopping", "/settings"]
 
 
 @pytest.fixture

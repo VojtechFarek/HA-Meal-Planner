@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0
+
+- Tisk jídelníčku: v plánovači v nabídce ⋮ → „Vytisknout týden“. Celý týden na jednu stranu A4
+  na výšku jako přehledný seznam: hlavní jídla tučně, opakované snídaně a svačiny „jako včera“,
+  zbytky s tím, odkud jsou, bílkoviny na osobu a dole „Připravit předem“ se zaškrtávátky.
+
 ## 0.8.0
 
 - Recept může sloužit víc jídlům: v editoru „Hodí se také jako“ (např. jogurt s cereáliemi jako
